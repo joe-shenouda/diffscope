@@ -1,4 +1,5 @@
 """Complete unit & end-to-end tests for diffscope parser, AST diff, risk rules, and formatters."""
+import http.client
 import io
 import json
 import os
@@ -9,8 +10,6 @@ import sys
 import tempfile
 import time
 import unittest
-import urllib.error
-import urllib.request
 from contextlib import redirect_stdout
 from pathlib import Path
 
@@ -433,15 +432,19 @@ class TestDiffscope(unittest.TestCase):
             while time.time() < deadline:
                 if proc.poll() is not None:
                     break
+                conn = http.client.HTTPConnection("127.0.0.1", port, timeout=2)
                 try:
-                    with urllib.request.urlopen(f"http://127.0.0.1:{port}/", timeout=2) as resp:
-                        self.assertEqual(resp.status, 200)
-                        self.assertIn("text/html", resp.headers.get("Content-Type", ""))
-                        body = resp.read().decode("utf-8")
-                        break
-                except (urllib.error.URLError, ConnectionError, OSError) as exc:
+                    conn.request("GET", "/")
+                    resp = conn.getresponse()
+                    self.assertEqual(resp.status, 200)
+                    self.assertIn("text/html", resp.getheader("Content-Type", ""))
+                    body = resp.read().decode("utf-8")
+                    break
+                except (OSError, http.client.HTTPException) as exc:
                     last_err = exc
                     time.sleep(0.15)
+                finally:
+                    conn.close()
             if body is None:
                 self.fail(f"diffscope --web did not answer on 127.0.0.1:{port}: {last_err}")
             self.assertIn("<!doctype html>", body)
