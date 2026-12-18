@@ -1,0 +1,9 @@
+# diffscope configuration — https://github.com/joe-shenouda/diffscope
+[review]
+fail_on = "critical"     # "critical" | "high" | "medium" | "never"
+collapse_noise = true
+noise_globs = ["generated/**", "*.generated.ts"]
+disabled_rules = []
+# Optional integration with pg-migration-skill for full PG001-PG015 SQL analysis:
+# pg_analyzer_script = "../pg-migration-skill/skills/pg-migration-skill/scripts/analyze_migration.py"
+web_port = 8765

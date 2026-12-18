@@ -1,0 +1,51 @@
+name: CI — Tests, Zero-Network Gate & Dogfood PR Review
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test-matrix:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python-version: ["3.10", "3.12", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Zero-dependency gate
+        shell: python
+        run: |
+          import pathlib, re
+          text = pathlib.Path("pyproject.toml").read_text(encoding="utf-8")
+          assert re.search(r"(?m)^dependencies\s*=\s*\[\s*\]\s*$", text), "project.dependencies must stay empty"
+          print("zero-dependency gate passed: dependencies = []")
+      - run: python -m pip install --no-deps -e .
+      - run: python -m unittest discover -s tests -v
+      - run: diffscope --version
+
+  dogfood:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --no-deps -e .
+      - name: Dogfood diffscope on this PR
+        run: |
+          diffscope "${{ github.event.pull_request.base.sha }}...HEAD" --fail-on never --format markdown >> "$GITHUB_STEP_SUMMARY"
+          diffscope "${{ github.event.pull_request.base.sha }}...HEAD" --fail-on never --format text
