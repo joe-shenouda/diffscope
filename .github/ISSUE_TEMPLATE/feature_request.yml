@@ -1,0 +1,19 @@
+name: Feature request
+description: Suggest a new risk rule, output format, importer or reviewer feature.
+title: "[feature]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What workflow or gap is not covered yet?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: Include example commands/output and whether it stays 100% local and stdlib-only.
+    validations:
+      required: true

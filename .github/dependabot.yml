@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    ignore:
+      # Never raise the minimum PEP 517 build-system floor for offline --no-deps installs
+      - dependency-name: "setuptools"
+      - dependency-name: "wheel"
