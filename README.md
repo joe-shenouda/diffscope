@@ -2,7 +2,9 @@
 
 # diffscope
 
-**Semantic, risk-first local PR and Git diff reviewer built for the AI-generated code era.**
+**Stop reading 40-file AI-generated PRs alphabetically.**
+
+A zero-dependency, 100% local **risk-first PR and Git diff reviewer**. Automatically collapses lockfiles, renames, and AST-equivalent formatting noise—then floats removed auth guards, deleted test assertions, swallowed `except: pass` blocks, and table-locking SQL migrations to the top in terminal, Markdown, SARIF 2.1.0, or a local `127.0.0.1` HTML viewer. Zero LLM API keys required.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/joe-shenouda/diffscope/actions/workflows/ci.yml/badge.svg)](https://github.com/joe-shenouda/diffscope/actions/workflows/ci.yml)
