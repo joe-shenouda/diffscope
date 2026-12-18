@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from socketserver import TCPServer
 
 from diffscope import __version__
 from diffscope.models import ReviewPlan
@@ -19,6 +20,22 @@ _STYLE = (
     ".hunk-hdr{color:#79c0ff;padding:3px 0}.dl.add{background:#12261e;color:#3fb950}.dl.del{background:#2d1618;color:#f85149}"
     ".ln{display:inline-block;width:44px;color:#6e7681;user-select:none}"
 )
+
+
+class _LoopbackHTTPServer(HTTPServer):
+    """HTTPServer that skips the reverse-DNS getfqdn() lookup in server_bind().
+
+    http.server.HTTPServer.server_bind() resolves socket.getfqdn(host), which can
+    stall for tens of seconds on hosts with slow reverse DNS (for example macOS CI
+    runners) before the socket starts listening. The reviewer only serves
+    127.0.0.1, so no FQDN is needed.
+    """
+
+    def server_bind(self) -> None:
+        TCPServer.server_bind(self)
+        host, port = self.server_address[:2]
+        self.server_name = str(host)
+        self.server_port = port
 
 
 def render_html_page(plan: ReviewPlan) -> str:
@@ -70,7 +87,7 @@ def serve_local_web_ui(plan: ReviewPlan, *, port: int = 8765) -> None:
         def log_message(self, fmt: str, *args: object) -> None:
             pass
 
-    server = HTTPServer(("127.0.0.1", port), _Handler)
+    server = _LoopbackHTTPServer(("127.0.0.1", port), _Handler)
     print(f"diffscope local UI running at http://127.0.0.1:{port} (Ctrl+C to stop)", flush=True)
     try:
         server.serve_forever()
