@@ -1,8 +1,20 @@
+<div align="center">
+
 # diffscope
 
 **Semantic, risk-first local PR and Git diff reviewer built for the AI-generated code era.**
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/joe-shenouda/diffscope/actions/workflows/ci.yml/badge.svg)](https://github.com/joe-shenouda/diffscope/actions/workflows/ci.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/joe-shenouda/diffscope/badge)](https://securityscorecards.dev/viewer/?uri=github.com/joe-shenouda/diffscope)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+[![Zero dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen.svg)](#development)
+
+![diffscope ranking risky changes first, collapsing noise and serving the local HTML reviewer](docs/assets/demo.gif)
+
+</div>
+
+---
 
 Coding agents routinely produce 30-to-50-file pull requests in minutes. Standard alphabetical file-by-file diffs bury the changes that really matter, such as a removed `@login_required` decorator, a deleted unit-test assertion, a swallowed `except Exception: pass`, or a table-locking PostgreSQL migration, under hundreds of lines of lockfile churn, renames, generated artifacts and formatting noise.
 
@@ -25,6 +37,8 @@ cd diffscope
 python -m pip install --no-deps -e .
 diffscope --version
 ~~~
+
+*(Once published to PyPI: `pipx install diffscope-cli` or `uvx diffscope-cli`.)*
 
 diffscope can also be run without installing: `PYTHONPATH=src python -m diffscope --diff-file pr.diff`.
 
@@ -191,7 +205,7 @@ python -m unittest discover -s tests -v
 
 The suite covers the parser (renames, binaries, deletions), noise collapse, Python AST equivalence and signature changes, every DS001-DS010 rule with a detection test and a clean non-regression check, secret redaction, HTML escaping, the TOML fallback parser, the external pg analyzer bridge, the CLI formats and exit codes, the loopback web server, and an end-to-end git repository review.
 
-CI runs the unit tests on Ubuntu, macOS and Windows across Python 3.10, 3.12 and 3.13, enforces an empty `dependencies` list, and dogfoods diffscope on every pull request.
+CI runs the unit tests on Ubuntu and Windows across Python 3.10, 3.12 and 3.13, enforces an empty `dependencies` list, runs a zero-network gate over `src/diffscope/`, and dogfoods diffscope on every pull request (the initial matrix also passed on macOS).
 
 ## Project layout
 
@@ -210,6 +224,10 @@ src/diffscope/
 tests/
   test_diffscope.py
 ~~~
+
+## Contributing
+
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, ground rules and the pull-request checklist. Release history lives in [CHANGELOG.md](CHANGELOG.md), and questions or ideas are welcome in [Discussions](https://github.com/joe-shenouda/diffscope/discussions).
 
 ## License
 

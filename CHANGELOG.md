@@ -1,0 +1,16 @@
+# Changelog
+
+All notable changes to this project are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-18
+
+### Added
+
+- Deterministic four-stage local review pipeline: noise collapse, semantic bucketing, risk detection (DS001-DS010) and multi-surface output.
+- Python `ast` structural diffing, signature change detection, AST-equivalent reformat noise collapse and optional pg-migration-skill bridge.
+- DS001-DS010 risk detectors covering test weakening, swallowed exceptions, auth removal, PostgreSQL DDL lock hazards, hardcoded secrets (redacted), dangerous execution sinks, supply-chain/CI changes, debug flags and high-churn rewrites.
+- Output formats: risk-first text, Markdown PR comments, JSON, SARIF 2.1.0, CI gates via `--fail-on`, and a self-contained loopback `127.0.0.1` HTML reviewer.
+- CLI commands/options: `--pr`, `--diff-file`, `--staged`, `--format`, `--fail-on`, `--show-noise`, `--web`, `--port`, `--root`, `--version`.
+- Cross-platform CI (Ubuntu and Windows on Python 3.10, 3.12 and 3.13), zero-dependency gate, zero-network gate, PR dogfood review and 23 unit/integration tests.

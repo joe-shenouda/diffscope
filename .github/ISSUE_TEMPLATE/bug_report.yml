@@ -1,0 +1,27 @@
+name: Bug report
+description: Report a parser, analyzer rule, output format or HTML reviewer problem.
+title: "[bug]: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: Include the command, input/workflow or diff and expected vs actual behaviour.
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, Python version and project version.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Output or error logs
+      description: Redact secrets, tokens and private repository details before pasting.
+      render: shell
+    validations:
+      required: false
