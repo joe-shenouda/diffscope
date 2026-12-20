@@ -9,6 +9,7 @@ A zero-dependency, 100% local **risk-first PR and Git diff reviewer**. Automatic
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/joe-shenouda/diffscope/actions/workflows/ci.yml/badge.svg)](https://github.com/joe-shenouda/diffscope/actions/workflows/ci.yml)
 [![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/joe-shenouda/diffscope/badge)](https://securityscorecards.dev/viewer/?uri=github.com/joe-shenouda/diffscope)
+[![PyPI](https://img.shields.io/pypi/v/diffscope-cli.svg)](https://pypi.org/project/diffscope-cli/)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Zero dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen.svg)](#development)
 
@@ -40,7 +41,7 @@ python -m pip install --no-deps -e .
 diffscope --version
 ~~~
 
-*(Once published to PyPI: `pipx install diffscope-cli` or `uvx diffscope-cli`.)*
+Install from PyPI: `pipx install diffscope-cli` or `uvx diffscope-cli`.
 
 diffscope can also be run without installing: `PYTHONPATH=src python -m diffscope --diff-file pr.diff`.
 
