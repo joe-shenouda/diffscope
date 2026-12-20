@@ -401,7 +401,7 @@ class TestDiffscope(unittest.TestCase):
         with redirect_stdout(buf), self.assertRaises(SystemExit) as ctx:
             main(["--version"])
         self.assertEqual(ctx.exception.code, 0)
-        self.assertIn("diffscope 0.1.0", buf.getvalue())
+        self.assertIn("diffscope 0.1.1", buf.getvalue())
 
     def test_web_ui_escapes_hostile_diff_content(self) -> None:
         hostile = "<script>alert('xss')</script>"
