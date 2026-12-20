@@ -4,6 +4,11 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-20
+
+### Changed
+
+- First PyPI release: 0.1.1 is the first tag that contains the OIDC trusted-publishing `.github/workflows/release.yml` workflow, so publishing to PyPI works.
 
 ### Fixed
 

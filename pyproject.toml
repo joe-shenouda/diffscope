@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "diffscope-cli"
-version = "0.1.0"
+version = "0.1.1"
 description = "Semantic, risk-first local PR and Git diff reviewer built for the AI-generated code era."
 readme = "README.md"
 requires-python = ">=3.10"
