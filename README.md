@@ -228,6 +228,13 @@ tests/
   test_diffscope.py
 ~~~
 
+## Roadmap
+
+- **Baseline suppression (`--baseline <ref>`):** hide pre-existing findings so CI gates and reviewers only see risks introduced by the change (#3).
+- **Project ignore globs (`.diffscopeignore`):** keep project-specific generated paths and fixtures out of the risk pipeline (#4).
+- **GitHub inline-comment Markdown:** export focused Markdown blocks ready to post on the highest-risk hunks of a PR (#5).
+- **Broader AST coverage:** extend structural diffing beyond Python (TypeScript/JavaScript, Go) while keeping the zero-dependency, offline core.
+
 ## Contributing
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, ground rules and the pull-request checklist. Release history lives in [CHANGELOG.md](CHANGELOG.md), and questions or ideas are welcome in [Discussions](https://github.com/joe-shenouda/diffscope/discussions).
