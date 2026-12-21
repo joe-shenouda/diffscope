@@ -239,6 +239,8 @@ tests/
 
 Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for development setup, ground rules and the pull-request checklist. Release history lives in [CHANGELOG.md](CHANGELOG.md), and questions or ideas are welcome in [Discussions](https://github.com/joe-shenouda/diffscope/discussions).
 
+Project page: [www.shenouda.nl/diffscope](https://www.shenouda.nl/diffscope/).
+
 ## License
 
 [MIT](LICENSE) (c) Joe Shenouda

@@ -7,6 +7,7 @@ All notable changes to this project are documented here. The format follows [Kee
 ### Changed
 
 - README: added the PyPI badge and a live `pipx`/`uvx` install line now that the package is published on PyPI.
+- Project Homepage now points to the independent project page at https://www.shenouda.nl/diffscope/ while Repository stays on GitHub; the page source lives in `docs/shenouda-page/index.html` and the README links the page from the Contributing section.
 
 ## [0.1.1] - 2026-12-20
 

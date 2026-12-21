@@ -28,7 +28,7 @@ classifiers = [
 dependencies = []
 
 [project.urls]
-Homepage = "https://github.com/joe-shenouda/diffscope"
+Homepage = "https://www.shenouda.nl/diffscope/"
 Repository = "https://github.com/joe-shenouda/diffscope"
 Issues = "https://github.com/joe-shenouda/diffscope/issues"
 Changelog = "https://github.com/joe-shenouda/diffscope/blob/main/CHANGELOG.md"
