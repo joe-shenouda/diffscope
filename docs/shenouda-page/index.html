@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-DYDFW7EL6L"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-DYDFW7EL6L');
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#07111f">
+<title>diffscope — Risk-First Local PR &amp; Git Diff Reviewer</title>
+<meta name="description" content="diffscope is a zero-dependency, 100% local risk-first PR and Git diff reviewer. It collapses lockfiles, renames and formatting noise, ranks files by blast radius, and flags removed auth guards, deleted tests, swallowed errors, secrets and unsafe PostgreSQL migrations.">
+<meta name="author" content="Joseph Shenouda">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://www.shenouda.nl/diffscope/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Joseph Shenouda">
+<meta property="og:title" content="diffscope — Risk-First Local PR &amp; Git Diff Reviewer">
+<meta property="og:description" content="Stop reading 40-file AI-generated PRs alphabetically. Zero-dependency, 100% local PR review with noise collapse, Python AST diffing, DS001–DS010 risk rules, SARIF 2.1.0 and a 127.0.0.1 HTML viewer.">
+<meta property="og:url" content="https://www.shenouda.nl/diffscope/">
+<meta property="og:image" content="https://www.shenouda.nl/og/v2/home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="diffscope — Risk-First Local PR &amp; Git Diff Reviewer">
+<meta name="twitter:description" content="Stop reading 40-file AI-generated PRs alphabetically. Zero-dependency, 100% local PR review with noise collapse, Python AST diffing, DS001–DS010 risk rules, SARIF 2.1.0 and a 127.0.0.1 HTML viewer.">
+<meta name="twitter:image" content="https://www.shenouda.nl/og/v2/home.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"diffscope","alternateName":"diffscope-cli","url":"https://www.shenouda.nl/diffscope/","description":"Zero-dependency, 100% local semantic PR and Git diff reviewer: noise collapse, Python AST structural diffing, DS001–DS010 risk detectors, risk-first reading order, SARIF 2.1.0 and a 127.0.0.1 HTML reviewer.","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","inLanguage":"en","softwareVersion":"0.1.1","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":["https://github.com/joe-shenouda/diffscope","https://pypi.org/project/diffscope-cli/"],"author":{"@type":"Person","name":"Joseph Shenouda","url":"https://www.shenouda.nl/"},"publisher":{"@type":"Person","name":"Joseph Shenouda","url":"https://www.shenouda.nl/"}}</script>
+<style>
+@font-face{font-family:'DM Sans';font-style:normal;font-weight:400;src:url(/cf-fonts/v/dm-sans/5.2.8/latin/wght/normal.woff2) format('woff2');font-display:swap;}
+:root{
+  --navy:#07111f; --navy-2:#0c1a2b; --ink:#102033; --body:#46566b; --muted:#718095;
+  --line:#dfe6ed; --soft:#f5f8fa; --soft-2:#edf5f4; --white:#fff;
+  --teal:#0d8f7d; --teal-2:#28c7a9; --teal-pale:#e8f8f5;
+  --shadow:0 24px 70px rgba(7,17,31,.12); --shadow-sm:0 10px 32px rgba(7,17,31,.08);
+  --radius:22px; --radius-sm:14px;
+  --sans:'DM Sans',system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  --display:'Manrope','DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;font-family:var(--sans);color:var(--ink);background:var(--white);line-height:1.65;-webkit-font-smoothing:antialiased}
+a{color:var(--teal);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+img,svg{max-width:100%}
+.hero-grid>*,.split>*{min-width:0}
+.nav{position:sticky;top:0;z-index:20;background:rgba(7,17,31,.94);backdrop-filter:blur(10px);border-bottom:1px solid rgba(255,255,255,.08)}
+.nav-inner{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;color:#fff;font-weight:700;letter-spacing:-.01em;font-family:var(--display)}
+.brand-mark{display:inline-flex;width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--teal),var(--teal-2));align-items:center;justify-content:center;color:#04110f;font-weight:800;font-size:13px}
+.nav-links{display:flex;gap:18px;align-items:center;flex-wrap:wrap;font-size:14px}
+.nav-links a{color:#c8d6e4}
+.nav-links a:hover{color:#fff;text-decoration:none}
+.hero{background:radial-gradient(1100px 480px at 78% -8%,rgba(40,199,169,.25),transparent 62%),radial-gradient(800px 400px at 0% 100%,rgba(13,143,125,.22),transparent 60%),var(--navy);color:#fff;padding:76px 0 64px;overflow:hidden}
+.hero-grid{display:grid;grid-template-columns:1.08fr .92fr;gap:42px;align-items:center}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--teal-2);font-weight:700;margin-bottom:14px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.06);font-size:13px;color:#d9e8f2;margin:0 8px 8px 0}
+h1{font-family:var(--display);font-size:clamp(38px,5.4vw,60px);line-height:1.04;letter-spacing:-.03em;margin:0 0 18px;font-weight:800}
+h1 span{color:var(--teal-2)}
+.lede{font-size:18px;color:#c4d4e2;max-width:58ch;margin:0 0 24px}
+.hero-actions{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:700;font-size:15px;border:1px solid transparent;transition:transform .12s ease,background .12s ease}
+.btn:hover{text-decoration:none;transform:translateY(-1px)}
+.btn-primary{background:linear-gradient(135deg,var(--teal),var(--teal-2));color:#04110f}
+.btn-ghost{border-color:rgba(255,255,255,.24);color:#fff;background:rgba(255,255,255,.04)}
+.btn-ghost:hover{background:rgba(255,255,255,.1)}
+.hero-note{font-size:13px;color:#8ea6ba;margin:0}
+.terminal{background:#050d18;border:1px solid rgba(255,255,255,.12);border-radius:16px;box-shadow:0 30px 80px rgba(0,0,0,.4);overflow:hidden;font-family:var(--mono);font-size:13.5px;line-height:1.7}
+.terminal-bar{display:flex;align-items:center;gap:6px;padding:11px 14px;background:rgba(255,255,255,.04);border-bottom:1px solid rgba(255,255,255,.08)}
+.dot{width:10px;height:10px;border-radius:50%;background:#3a4a5c}
+.dot:nth-child(1){background:#ff5f57}.dot:nth-child(2){background:#febc2e}.dot:nth-child(3){background:#28c840}
+.terminal-title{margin-left:8px;color:#8195a8;font-size:12px}
+.terminal-body{padding:16px 18px;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;color:#d7e5ef}
+.prompt{color:var(--teal-2)}
+.cmd{color:#fff}
+.block{color:#ff8b7f}
+.allow{color:#6ee7b7}
+.muted{color:#8195a8}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:38px}
+.stat{background:rgba(255,255,255,.055);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:16px 18px}
+.stat strong{display:block;font-family:var(--display);font-size:26px;line-height:1.1;color:#fff}
+.stat span{font-size:13px;color:#9fb4c7}
+main section{padding:70px 0;border-bottom:1px solid var(--line)}
+main section:last-of-type{border-bottom:0}
+.section-head{max-width:72ch;margin-bottom:30px}
+.kicker{color:var(--teal);font-weight:700;text-transform:uppercase;letter-spacing:.12em;font-size:12px;margin-bottom:8px}
+h2{font-family:var(--display);font-size:clamp(28px,3.6vw,40px);line-height:1.12;letter-spacing:-.02em;margin:0 0 12px;color:var(--navy)}
+h3{font-family:var(--display);font-size:20px;line-height:1.25;margin:0 0 8px;color:var(--navy)}
+p{margin:0 0 14px;color:var(--body)}
+.grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:22px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.card{background:var(--white);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow-sm)}
+.card.soft{background:var(--soft)}
+.card p:last-child{margin-bottom:0}
+.icon{width:42px;height:42px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;background:var(--teal-pale);color:var(--teal);font-size:20px;font-weight:800;margin-bottom:14px}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;background:var(--teal-pale);color:#0a6b5e;font-size:11.5px;font-weight:700;letter-spacing:.02em;margin-bottom:10px}
+.codebox{background:var(--navy);color:#d7e5ef;border-radius:18px;padding:20px 22px;font-family:var(--mono);font-size:13.5px;line-height:1.75;overflow-x:auto;white-space:pre-wrap;overflow-wrap:anywhere;max-width:100%;box-shadow:var(--shadow)}
+.codebox .c{color:#7f96aa}.codebox .g{color:#6ee7b7}.codebox .y{color:#fcd34d}
+table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--white);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:var(--soft);font-family:var(--display);color:var(--navy);font-size:13px;letter-spacing:.01em}
+tr:last-child td{border-bottom:0}
+code{font-family:var(--mono);font-size:.92em;background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:#0b3b36}
+td code,th code{white-space:nowrap}
+.table-wrap{width:100%;overflow-x:auto;border-radius:16px}
+.demo{border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);width:100%;display:block;background:var(--navy)}
+.split{display:grid;grid-template-columns:1fr .95fr;gap:34px;align-items:center}
+.checklist{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.checklist li{display:flex;gap:11px;align-items:flex-start;color:var(--body)}
+.checklist .tick{flex:0 0 22px;height:22px;border-radius:50%;background:var(--teal-pale);color:var(--teal);display:inline-flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;margin-top:2px}
+.callout{background:linear-gradient(135deg,#07111f,#0c2630);color:#d7e5ef;border-radius:var(--radius);padding:30px;box-shadow:var(--shadow)}
+.callout h2{color:#fff;font-size:28px}
+.callout p{color:#b6cad9}
+.callout .btn-primary{margin-top:6px}
+footer{background:var(--navy);color:#9fb4c7;padding:34px 0;font-size:14px}
+footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;align-items:center}
+footer a{color:#cfe0ec}
+footer a:hover{color:#fff}
+@media(max-width:900px){.hero-grid,.split{grid-template-columns:1fr}.grid-3{grid-template-columns:1fr 1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:640px){.grid-2,.grid-3{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.nav-links{display:none}.hero{padding:54px 0 46px}main section{padding:52px 0}}
+</style>
+</head>
+<body>
+<nav class="nav" aria-label="Primary">
+  <div class="wrap nav-inner">
+    <a class="brand" href="https://www.shenouda.nl/diffscope/">
+      <span class="brand-mark">DS</span>
+      <span>diffscope</span>
+    </a>
+    <div class="nav-links">
+      <a href="#why">Why</a>
+      <a href="#how">How it works</a>
+      <a href="#rules">Rules</a>
+      <a href="#quick-start">Quick start</a>
+      <a href="https://github.com/joe-shenouda/diffscope" target="_blank" rel="noopener">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Local-first PR review</div>
+        <h1>diffscope<br><span>Risk-first PR review, 100% local.</span></h1>
+        <p class="lede">Stop reading 40-file AI-generated PRs alphabetically. diffscope collapses lockfiles, renames and AST-equivalent formatting noise, then floats removed auth guards, deleted test assertions, swallowed exceptions and table-locking SQL migrations to the top of the review.</p>
+        <div>
+          <span class="pill">Open source &middot; MIT</span>
+          <span class="pill">Zero runtime dependencies</span>
+          <span class="pill">Zero network calls</span>
+          <span class="pill">Python 3.10+</span>
+        </div>
+        <div class="hero-actions" style="margin-top:20px">
+          <a class="btn btn-primary" href="https://github.com/joe-shenouda/diffscope" target="_blank" rel="noopener">View on GitHub</a>
+          <a class="btn btn-ghost" href="#quick-start">Quick start</a>
+        </div>
+        <p class="hero-note">Built and maintained by Joseph Shenouda. Source of record: github.com/joe-shenouda/diffscope</p>
+      </div>
+      <div class="terminal" aria-label="Terminal demo">
+        <div class="terminal-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="terminal-title">diffscope &middot; local CLI</span></div>
+        <div class="terminal-body"><span class="prompt">$</span> <span class="cmd">diffscope main...HEAD</span>
+diffscope v0.1.1 | Source: git diff main...HEAD
+Summary: 3 meaningful, 2 noise hidden | +7/-7 | <span class="block">Risk: 100/100 (CRITICAL)</span>
+<span class="muted">TOP RISK FINDINGS:</span>
+  [CRITICAL] DS004  migrations/004_idx.sql:1 — Blocking CREATE INDEX without CONCURRENTLY
+  [CRITICAL] DS003  src/auth/middleware.py:10 — Authentication or permission guard removed
+  [CRITICAL] DS002  src/auth/middleware.py:13 — Swallowed exception / empty catch block introduced
+  [CRITICAL] DS001  tests/test_auth.py:1 — Net assertion loss (-1 removed vs +0 added)
+<span class="muted">RISK-FIRST READING ORDER:</span>
+   1. [score: 70] [SECURITY_AUTH     ] M src/auth/middleware.py (+1/-3)
+   2. [score: 70] [DATABASE_MIGRATION] A migrations/004_idx.sql (+2/-0)
+   3. [score: 35] [SECURITY_AUTH     ] M tests/test_auth.py (+1/-1)
+  <span class="muted">... (2 mechanical noise file(s) collapsed; pass --show-noise to expand)</span>
+
+<span class="prompt">$</span> <span class="cmd">diffscope main...HEAD --web</span>
+<span class="allow">diffscope local UI running at http://127.0.0.1:8765</span> <span class="muted">(Ctrl+C to stop)</span></div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><strong>10</strong><span>deterministic risk rules (DS001–DS010)</span></div>
+      <div class="stat"><strong>0</strong><span>runtime dependencies, zero network calls</span></div>
+      <div class="stat"><strong>5</strong><span>output surfaces: text, Markdown, JSON, SARIF, HTML</span></div>
+      <div class="stat"><strong>23</strong><span>unit and integration tests in CI</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+<section id="why">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Why it exists</div>
+      <h2>Alphabetical diffs bury the lines that break production.</h2>
+      <p>Coding agents routinely produce 30-to-50-file pull requests in minutes. Lockfile churn, generated artifacts, renames and formatting noise push the handful of risky hunks out of sight — exactly where a tired reviewer stops looking.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card soft">
+        <div class="icon">!</div>
+        <h3>Noise hides the regressions</h3>
+        <p>A removed <code>@login_required</code> decorator, a deleted test assertion, a swallowed <code>except Exception: pass</code> or a table-locking <code>CREATE INDEX</code> is a few lines among hundreds of mechanical changes. diffscope collapses the noise first and ranks what is left by blast radius.</p>
+      </div>
+      <div class="card soft">
+        <div class="icon">&#10003;</div>
+        <h3>Deterministic beats probabilistic</h3>
+        <p>No API keys, no prompt, no telemetry. The same diff always produces the same findings, computed in-process by stdlib-only Python that works offline: in pre-commit, on a laptop, or on an air-gapped build agent.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">How it works</div>
+      <h2>Four stages, one deterministic pipeline.</h2>
+      <p>diffscope parses the unified diff into typed file and hunk objects, classifies every file, runs the risk rules, and emits one review plan to every output surface.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <span class="tag">Stage 1 &middot; Noise collapse</span>
+        <h3>Fold mechanical churn into NOISE</h3>
+        <p>Lockfiles (<code>package-lock.json</code>, <code>yarn.lock</code>, <code>go.sum</code> &hellip;), minified and generated artifacts, binaries, pure renames, comment or whitespace-only diffs and AST-equivalent Python reformats collapse into a single NOISE bucket.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Stage 2 &middot; Semantic bucketing</span>
+        <h3>Order files by blast radius</h3>
+        <p>Every meaningful file lands in <code>SECURITY_AUTH</code>, <code>DATABASE_MIGRATION</code>, <code>API_ENTRYPOINT</code>, <code>BUSINESS_LOGIC</code>, <code>CONFIG_INFRA</code>, <code>TESTS</code> or <code>DOCS</code>. The reading order puts the highest-risk layer and score first, and collapsed noise last.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Stage 3 &middot; Risk detection</span>
+        <h3>Ten deterministic rules, DS001&ndash;DS010</h3>
+        <p>Python <code>ast</code> structural diffing, cross-language diff-hunk rules and an optional <code>pg-migration-skill</code> bridge (PG001&ndash;PG015) detect test weakening, swallowed errors, auth removal, DDL lock hazards, hardcoded secrets, dangerous sinks and more.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Stage 4 &middot; Multi-surface output</span>
+        <h3>One plan, five surfaces</h3>
+        <p>Risk-sorted CLI text, a Markdown PR comment, JSON, SARIF 2.1.0 for GitHub Code Scanning, a CI exit gate (<code>--fail-on</code>) and a self-contained <code>127.0.0.1</code> HTML reviewer (<code>--web</code>).</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="rules">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Risk rules</div>
+      <h2>Ten rules that catch what reviewers skim past.</h2>
+      <p>Each finding adds its severity weight to the file score (CRITICAL 35, HIGH 20, MEDIUM 10, LOW 2, capped at 100). <code>SECURITY_AUTH</code> and <code>DATABASE_MIGRATION</code> files carry a minimum score of 15, so touching them always surfaces first.</p>
+    </div>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Rule</th><th>Severity</th><th>What it detects</th></tr></thead>
+      <tbody>
+        <tr><td><code>DS001</code></td><td>CRITICAL</td><td><strong>Test weakening.</strong> Added skip directives, a Python <code>assert</code> count drop between revisions, or a net loss of assertions in changed hunks.</td></tr>
+        <tr><td><code>DS002</code></td><td>CRITICAL</td><td><strong>Swallowed exceptions.</strong> New empty Python <code>except</code> handlers, inline <code>except &hellip;: pass</code>, empty JavaScript <code>catch {}</code> blocks, and Go <code>_ = err</code>.</td></tr>
+        <tr><td><code>DS003</code></td><td>CRITICAL</td><td><strong>Auth removal or bypass.</strong> Guard decorators and checks removed without replacement, plus added bypasses such as <code>verify=False</code>, <code>AllowAny</code> or wildcard CORS.</td></tr>
+        <tr><td><code>DS004</code></td><td>CRITICAL</td><td><strong>PostgreSQL DDL lock hazards.</strong> Blocking <code>CREATE INDEX</code>, <code>ADD CONSTRAINT</code> without <code>NOT VALID</code>, <code>DROP TABLE</code>, <code>TRUNCATE</code>, <code>ALTER COLUMN TYPE</code>, and PG001&ndash;PG015 via the optional bridge.</td></tr>
+        <tr><td><code>DS005</code></td><td>CRITICAL</td><td><strong>Hardcoded secrets.</strong> AWS, GitHub, OpenAI/Anthropic, Stripe and PEM private-key patterns added in the diff. Evidence is always <code>[REDACTED]</code>.</td></tr>
+        <tr><td><code>DS006</code></td><td>HIGH</td><td><strong>Dangerous execution or XSS sinks.</strong> <code>eval</code>, <code>exec</code>, <code>shell=True</code>, <code>dangerouslySetInnerHTML</code>, <code>innerHTML</code>, <code>pickle.loads</code> and unsafe <code>yaml.load</code>.</td></tr>
+        <tr><td><code>DS007</code></td><td>HIGH</td><td><strong>Public function signature change.</strong> Parameter names of a non-underscore Python function present in both revisions changed.</td></tr>
+        <tr><td><code>DS008</code></td><td>HIGH</td><td><strong>Supply chain / CI change.</strong> Modified files under <code>.github/workflows/</code>, or dependency manifests <code>package.json</code>, <code>pyproject.toml</code>, <code>Cargo.toml</code>.</td></tr>
+        <tr><td><code>DS009</code></td><td>MEDIUM</td><td><strong>Debug or TLS bypass flags.</strong> Added <code>DEBUG = True</code>, <code>sslmode=disable</code> or <code>--no-verify</code>.</td></tr>
+        <tr><td><code>DS010</code></td><td>MEDIUM</td><td><strong>High-churn rewrite.</strong> Files with 350 or more changed lines, excluding NOISE and DOCS, flagged for AI-sprawl inspection.</td></tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+</section>
+
+<section id="quick-start">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <div class="kicker">Quick start</div>
+        <h2>Review your next PR in 30 seconds.</h2>
+        <ul class="checklist">
+          <li><span class="tick">&#10003;</span><span>Requires Python 3.10+ and <code>git</code> on PATH. Pure standard library, zero third-party runtime packages.</span></li>
+          <li><span class="tick">&#10003;</span><span>Install with <code>pipx install diffscope-cli</code>, <code>uvx diffscope-cli</code> or <code>pip install diffscope-cli</code>.</span></li>
+          <li><span class="tick">&#10003;</span><span>Point it at the working tree (<code>diffscope</code>), the index (<code>diffscope --staged</code>) or a branch range (<code>diffscope main...HEAD</code>).</span></li>
+          <li><span class="tick">&#10003;</span><span>Gate CI with <code>--fail-on high --format sarif</code>, and open the same plan in a local HTML viewer with <code>--web</code>.</span></li>
+        </ul>
+        <div class="hero-actions" style="margin-top:22px">
+          <a class="btn btn-primary" href="https://github.com/joe-shenouda/diffscope#quick-start" target="_blank" rel="noopener">Read the quick start</a>
+          <a class="btn btn-ghost" style="color:var(--navy);border-color:var(--line)" href="https://pypi.org/project/diffscope-cli/" target="_blank" rel="noopener">PyPI package</a>
+        </div>
+      </div>
+      <div class="codebox"><span class="c"># install (choose one)</span>
+pipx install diffscope-cli
+uvx diffscope-cli
+
+<span class="c"># review local changes, risk-first</span>
+diffscope
+diffscope --staged
+diffscope main...HEAD
+
+<span class="c"># emit Markdown, SARIF 2.1.0 or JSON</span>
+diffscope main...HEAD --format markdown
+diffscope main...HEAD --format sarif > diffscope.sarif
+
+<span class="c"># gate CI, then inspect the same plan locally</span>
+diffscope origin/main...HEAD --fail-on high
+diffscope main...HEAD --web</div>
+    </div>
+    <div style="margin-top:38px">
+      <img class="demo" src="demo.gif" alt="diffscope ranking risky changes first, collapsing noise and serving the local HTML reviewer" loading="lazy" width="1280" height="720">
+    </div>
+  </div>
+</section>
+
+<section id="local">
+  <div class="wrap">
+    <div class="callout">
+      <div class="kicker" style="color:var(--teal-2)">Local-first by design</div>
+      <h2>No cloud, no telemetry, no API keys.</h2>
+      <p>diffscope runs entirely in-process with the Python standard library. Your diffs and source never leave your machine: there is no hosted endpoint, no account system and no LLM call. CI enforces the promise with a zero-network audit that fails if any outbound HTTP or socket import appears in <code>src/diffscope</code>.</p>
+      <p><code>diffscope --web</code> binds exclusively to <code>127.0.0.1</code> and HTML-escapes every path, hunk header, diff line and finding. Rule DS005 never echoes a matched credential; evidence stays <code>[REDACTED]</code> in every output format.</p>
+      <div class="hero-actions" style="margin-bottom:0">
+        <a class="btn btn-primary" href="https://github.com/joe-shenouda/diffscope" target="_blank" rel="noopener">GitHub repository</a>
+        <a class="btn btn-ghost" href="https://github.com/joe-shenouda/diffscope/blob/main/SECURITY.md" target="_blank" rel="noopener" style="color:#fff;border-color:rgba(255,255,255,.3)">Security &amp; threat model</a>
+        <a class="btn btn-ghost" href="https://github.com/joe-shenouda/diffscope/blob/main/CHANGELOG.md" target="_blank" rel="noopener" style="color:#fff;border-color:rgba(255,255,255,.3)">Changelog</a>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div>&copy; 2026 Joseph Shenouda &middot; <a href="https://www.shenouda.nl/">www.shenouda.nl</a> &middot; <a href="https://github.com/joe-shenouda/diffscope" target="_blank" rel="noopener">diffscope on GitHub</a></div>
+    <div><a href="https://pypi.org/project/diffscope-cli/" target="_blank" rel="noopener">PyPI</a> &middot; <a href="https://github.com/joe-shenouda/diffscope/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> &middot; MIT License</div>
+  </div>
+</footer>
+</body>
+</html>
