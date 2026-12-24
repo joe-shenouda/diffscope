@@ -106,6 +106,7 @@ class ReviewPlan:
     highest_severity: str
     reviews: tuple[FileReview, ...]
     findings: tuple[RiskFinding, ...]
+    suppressed_findings: tuple[RiskFinding, ...] = ()
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -113,6 +114,7 @@ class ReviewPlan:
             "meaningful_files": self.meaningful_files, "noise_files": self.noise_files,
             "total_additions": self.total_additions, "total_deletions": self.total_deletions,
             "overall_risk_score": self.overall_risk_score, "highest_severity": self.highest_severity,
+            "suppressed_count": len(self.suppressed_findings),
             "findings": [f.to_dict() for f in self.findings],
             "files": [r.to_dict() for r in self.reviews],
         }
