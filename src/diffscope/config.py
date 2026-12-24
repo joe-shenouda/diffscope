@@ -25,10 +25,25 @@ class DiffscopeConfig:
     fail_on: str = "critical"
     collapse_noise: bool = True
     noise_globs: tuple[str, ...] = DEFAULT_NOISE_GLOBS
+    ignore_globs: tuple[str, ...] = ()
     disabled_rules: tuple[str, ...] = ()
     pg_analyzer_script: str = ""
     web_port: int = 8765
     config_file: Path | None = None
+
+
+def load_ignore_patterns(workspace_root: Path) -> tuple[str, ...]:
+    """Load glob patterns from .diffscopeignore (ignores blank lines and # comments)."""
+    ignore_path = workspace_root / ".diffscopeignore"
+    if not ignore_path.is_file():
+        return ()
+    patterns: list[str] = []
+    for raw_line in ignore_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        patterns.append(line)
+    return tuple(dict.fromkeys(patterns))
 
 
 def _strip_comment(val: str) -> str:
@@ -99,9 +114,10 @@ def _parse_toml_fallback(text: str) -> dict[str, Any]:
 
 def load_config(workspace_root: Path | None = None) -> DiffscopeConfig:
     root = (workspace_root or Path.cwd()).resolve()
+    ignore_globs = load_ignore_patterns(root)
     cfg_path = root / ".diffscope.toml"
     if not cfg_path.is_file():
-        return DiffscopeConfig(workspace_root=root)
+        return DiffscopeConfig(workspace_root=root, ignore_globs=ignore_globs)
     txt = cfg_path.read_text(encoding="utf-8")
     raw = tomllib.loads(txt) if tomllib is not None else _parse_toml_fallback(txt)
     rv = raw.get("review", {})
@@ -111,6 +127,7 @@ def load_config(workspace_root: Path | None = None) -> DiffscopeConfig:
         fail_on=str(rv.get("fail_on", "critical")).lower(),
         collapse_noise=bool(rv.get("collapse_noise", True)),
         noise_globs=tuple(dict.fromkeys((*DEFAULT_NOISE_GLOBS, *extra_noise))),
+        ignore_globs=ignore_globs,
         disabled_rules=tuple(str(r).upper() for r in rv.get("disabled_rules", ())),
         pg_analyzer_script=str(rv.get("pg_analyzer_script", "")),
         web_port=int(rv.get("web_port", 8765)),

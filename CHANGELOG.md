@@ -4,6 +4,15 @@ All notable changes to this project are documented here. The format follows [Kee
 
 ## [Unreleased]
 
+### Added
+
+- Reusable composite GitHub Action (`action.yml`) with SARIF 2.1.0 output, configurable `--fail-on`, baseline support, and optional sticky PR comments.
+- `.diffscopeignore` glob support (`#4`) collapsing matching paths as noise alongside `.diffscope.toml`.
+- Line-shift-resilient baseline suppression (`#3`) via `--baseline`, `--write-baseline`, and `--show-baseline`.
+- Grouped, line-anchored `--format review-comments` Markdown output with per-rule remediation hints (`#5`).
+- Zero-dependency JS/TS exported function signature diffing (`DS007`) and ES2019 empty `catch {}` detection (`DS002`).
+- Zero-dependency read-only stdio MCP server (`diffscope --mcp` / `python -m diffscope.mcp_server`) and root `SKILL.md`.
+
 ### Changed
 
 - README: added the PyPI badge and a live `pipx`/`uvx` install line now that the package is published on PyPI.

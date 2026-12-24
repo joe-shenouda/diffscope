@@ -1,0 +1,120 @@
+name: diffscope PR Reviewer
+description: Run semantic, risk-first Git diff review with SARIF output and optional sticky PR comment.
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  ref-range:
+    description: Git diff range (defaults to base_sha...head_sha on pull_request events).
+    required: false
+    default: ""
+  fail-on:
+    description: Failure severity threshold (critical, high, medium, never).
+    required: false
+    default: "critical"
+  format:
+    description: Comment output format (markdown or review-comments).
+    required: false
+    default: "markdown"
+  baseline:
+    description: Optional path to a diffscope baseline JSON file.
+    required: false
+    default: ""
+  sarif-output:
+    description: Output path for SARIF 2.1.0 report.
+    required: false
+    default: "diffscope.sarif"
+  post-comment:
+    description: Post or update a sticky PR comment with the review report (requires pull-requests: write).
+    required: false
+    default: "false"
+  python-version:
+    description: Python version to use.
+    required: false
+    default: "3.12"
+  diffscope-version:
+    description: Optional PyPI version of diffscope-cli to install (defaults to action checkout).
+    required: false
+    default: ""
+
+outputs:
+  risk-score:
+    description: Overall diffscope risk score (0-100).
+    value: ${{ steps.run.outputs.risk_score }}
+  highest-severity:
+    description: Highest active finding severity (CRITICAL, HIGH, MEDIUM, LOW, NONE).
+    value: ${{ steps.run.outputs.highest_severity }}
+  findings-count:
+    description: Count of active risk findings.
+    value: ${{ steps.run.outputs.findings_count }}
+  sarif-path:
+    description: Path to generated SARIF 2.1.0 file.
+    value: ${{ steps.run.outputs.sarif_path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install diffscope
+      shell: bash
+      run: |
+        if [ -n "${{ inputs.diffscope-version }}" ]; then
+          python -m pip install --no-deps "diffscope-cli==${{ inputs.diffscope-version }}"
+        else
+          python -m pip install --no-deps "${{ github.action_path }}"
+        fi
+
+    - name: Run diffscope review
+      id: run
+      shell: bash
+      env:
+        INPUT_REF_RANGE: ${{ inputs.ref-range }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_BASELINE: ${{ inputs.baseline }}
+        INPUT_SARIF_OUTPUT: ${{ inputs.sarif-output }}
+        INPUT_POST_COMMENT: ${{ inputs.post-comment }}
+        PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        PR_NUMBER: ${{ github.event.pull_request.number }}
+      run: |
+        RANGE="$INPUT_REF_RANGE"
+        if [ -z "$RANGE" ] && [ -n "$PR_BASE_SHA" ] && [ -n "$PR_HEAD_SHA" ]; then
+          RANGE="${PR_BASE_SHA}...${PR_HEAD_SHA}"
+        fi
+        ARGS=()
+        if [ -n "$RANGE" ]; then
+          ARGS+=("$RANGE")
+        fi
+        if [ -n "$INPUT_BASELINE" ]; then
+          ARGS+=(--baseline "$INPUT_BASELINE")
+        fi
+
+        diffscope "${ARGS[@]}" --format sarif --fail-on never > "$INPUT_SARIF_OUTPUT"
+        diffscope "${ARGS[@]}" --format json --fail-on never > /tmp/diffscope-plan.json
+        diffscope "${ARGS[@]}" --format "$INPUT_FORMAT" --fail-on never > /tmp/diffscope-comment.md
+
+        python3 - <<'PY' >> "$GITHUB_OUTPUT"
+        import json, os
+        data = json.load(open("/tmp/diffscope-plan.json", encoding="utf-8"))
+        print(f"risk_score={data.get('overall_risk_score', 0)}")
+        print(f"highest_severity={data.get('highest_severity', 'NONE')}")
+        print(f"findings_count={len(data.get('findings', []))}")
+        print(f"sarif_path={os.environ['INPUT_SARIF_OUTPUT']}")
+        PY
+
+        if [ "$INPUT_POST_COMMENT" = "true" ] && [ -n "$PR_NUMBER" ] && command -v gh >/dev/null 2>&1; then
+          {
+            echo "<!-- diffscope-review -->"
+            cat /tmp/diffscope-comment.md
+          } > /tmp/diffscope-sticky.md
+          gh pr comment "$PR_NUMBER" --edit-last --body-file /tmp/diffscope-sticky.md 2>/dev/null \
+            || gh pr comment "$PR_NUMBER" --body-file /tmp/diffscope-sticky.md
+        fi
+
+        diffscope "${ARGS[@]}" --format text --fail-on "$INPUT_FAIL_ON"
