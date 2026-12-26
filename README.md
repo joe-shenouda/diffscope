@@ -25,8 +25,8 @@ Coding agents routinely produce 30-to-50-file pull requests in minutes. Standard
 
 1. **Noise collapse.** Lockfiles, generated artifacts, binaries, pure renames, whitespace or comment-only diffs and AST-equivalent Python reformats are folded into a collapsed NOISE bucket.
 2. **Semantic bucketing.** Every meaningful file is placed in an architectural layer ordered by blast radius: SECURITY_AUTH, DATABASE_MIGRATION, API_ENTRYPOINT, BUSINESS_LOGIC, CONFIG_INFRA, TESTS, DOCS.
-3. **Deterministic risk detection (DS001-DS010).** Python `ast` structural diffing, cross-language diff-hunk rules, and an optional drop-in bridge to the [pg-migration-skill](../pg-migration-skill) analyzer for full PG001-PG015 PostgreSQL DDL inspection.
-4. **Multi-surface output.** Risk-sorted CLI text, Markdown PR comments, JSON, SARIF 2.1.0 for GitHub Code Scanning, CI exit gates (`--fail-on`), and a self-contained local `127.0.0.1` HTML reviewer (`--web`).
+3. **Deterministic risk detection (DS001-DS010).** Python `ast` structural diffing, JavaScript/TypeScript checks (signature diffing `DS007`, empty `catch {}` `DS002`), cross-language diff-hunk rules, and an optional drop-in bridge to the [pg-migration-skill](../pg-migration-skill) analyzer for full PG001-PG015 PostgreSQL DDL inspection.
+4. **Multi-surface output.** Risk-sorted CLI text, Markdown PR comments, JSON, SARIF 2.1.0 for GitHub Code Scanning, CI exit gates (`--fail-on`), and a self-contained local `127.0.0.1` HTML reviewer (`--web`). A composite GitHub Action (`action.yml`) wraps the engine with SARIF upload, baseline support and an optional sticky PR comment.
 
 Zero third-party runtime dependencies (Python standard library only), no telemetry, no LLM or API keys, no network calls.
 
@@ -228,12 +228,18 @@ tests/
   test_diffscope.py
 ~~~
 
+## New since v0.1.1 (unreleased)
+
+- **Composite GitHub Action (`action.yml`)** with SARIF 2.1.0 output, configurable `--fail-on`, baseline support and an optional sticky PR comment.
+- **Baseline suppression** via `--baseline <ref>`, `--write-baseline` and `--show-baseline` (#3).
+- **`.diffscopeignore` globs** collapsing matching paths as noise alongside `.diffscope.toml` (#4).
+- **Grouped, line-anchored `--format review-comments`** Markdown with per-rule remediation hints (#5).
+- **JavaScript / TypeScript checks:** exported function signature diffing (`DS007`) and ES2019 empty `catch {}` detection (`DS002`).
+- **Read-only stdio MCP server** (`diffscope --mcp` / `python -m diffscope.mcp_server`) and a root `SKILL.md`.
+
 ## Roadmap
 
-- **Baseline suppression (`--baseline <ref>`):** hide pre-existing findings so CI gates and reviewers only see risks introduced by the change (#3).
-- **Project ignore globs (`.diffscopeignore`):** keep project-specific generated paths and fixtures out of the risk pipeline (#4).
-- **GitHub inline-comment Markdown:** export focused Markdown blocks ready to post on the highest-risk hunks of a PR (#5).
-- **Broader AST coverage:** extend structural diffing beyond Python (TypeScript/JavaScript, Go) while keeping the zero-dependency, offline core.
+- **Broader AST coverage:** extend structural diffing beyond Python (deeper TypeScript/JavaScript, Go) while keeping the zero-dependency, offline core.
 
 ## Contributing
 
