@@ -13,23 +13,23 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07111f">
 <title>diffscope — Risk-First Local PR &amp; Git Diff Reviewer</title>
-<meta name="description" content="diffscope is a zero-dependency, 100% local risk-first PR and Git diff reviewer. It collapses lockfiles, renames and formatting noise, ranks files by blast radius, and flags removed auth guards, deleted tests, swallowed errors, secrets and unsafe PostgreSQL migrations.">
+<meta name="description" content="diffscope is a zero-dependency local PR reviewer that collapses noise, ranks files by blast radius and flags auth, test and migration risks.">
 <meta name="author" content="Joseph Shenouda">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://www.shenouda.nl/diffscope/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Joseph Shenouda">
 <meta property="og:title" content="diffscope — Risk-First Local PR &amp; Git Diff Reviewer">
-<meta property="og:description" content="Stop reading 40-file AI-generated PRs alphabetically. Zero-dependency, 100% local PR review with noise collapse, Python AST diffing, DS001–DS010 risk rules, SARIF 2.1.0 and a 127.0.0.1 HTML viewer.">
+<meta property="og:description" content="Risk-first local PR review: noise collapse, DS001–DS010 rules, SARIF 2.1.0 and a 127.0.0.1 HTML viewer.">
 <meta property="og:url" content="https://www.shenouda.nl/diffscope/">
-<meta property="og:image" content="https://www.shenouda.nl/og/v2/home.png">
+<meta property="og:image" content="https://www.shenouda.nl/og/v2/diffscope.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="diffscope — Risk-First Local PR &amp; Git Diff Reviewer">
-<meta name="twitter:description" content="Stop reading 40-file AI-generated PRs alphabetically. Zero-dependency, 100% local PR review with noise collapse, Python AST diffing, DS001–DS010 risk rules, SARIF 2.1.0 and a 127.0.0.1 HTML viewer.">
-<meta name="twitter:image" content="https://www.shenouda.nl/og/v2/home.png">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"diffscope","alternateName":"diffscope-cli","url":"https://www.shenouda.nl/diffscope/","description":"Zero-dependency, 100% local semantic PR and Git diff reviewer: noise collapse, Python AST structural diffing, DS001–DS010 risk detectors, risk-first reading order, SARIF 2.1.0 and a 127.0.0.1 HTML reviewer.","applicationCategory":"DeveloperApplication","operatingSystem":"Windows, macOS, Linux","inLanguage":"en","softwareVersion":"0.1.1","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":["https://github.com/joe-shenouda/diffscope","https://pypi.org/project/diffscope-cli/"],"author":{"@type":"Person","name":"Joseph Shenouda","url":"https://www.shenouda.nl/"},"publisher":{"@type":"Person","name":"Joseph Shenouda","url":"https://www.shenouda.nl/"}}</script>
+<meta name="twitter:description" content="Risk-first local PR review: noise collapse, DS001–DS010 rules, SARIF 2.1.0 and a 127.0.0.1 HTML viewer.">
+<meta name="twitter:image" content="https://www.shenouda.nl/og/v2/diffscope.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "diffscope", "alternateName": "diffscope-cli", "url": "https://www.shenouda.nl/diffscope/", "description": "diffscope is a zero-dependency local PR reviewer that collapses noise, ranks files by blast radius and flags auth, test and migration risks.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows, macOS, Linux", "inLanguage": "en", "softwareVersion": "0.1.1", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "sameAs": ["https://github.com/joe-shenouda/diffscope", "https://pypi.org/project/diffscope-cli/"], "author": {"@type": "Person", "name": "Joseph Shenouda", "url": "https://www.shenouda.nl/"}, "publisher": {"@type": "Person", "name": "Joseph Shenouda", "url": "https://www.shenouda.nl/"}}</script>
 <style>
 @font-face{font-family:'DM Sans';font-style:normal;font-weight:400;src:url(/cf-fonts/v/dm-sans/5.2.8/latin/wght/normal.woff2) format('woff2');font-display:swap;}
 :root{
@@ -242,6 +242,11 @@ Summary: 3 meaningful, 2 noise hidden | +7/-7 | <span class="block">Risk: 100/10
         <h3>One plan, five surfaces</h3>
         <p>Risk-sorted CLI text, a Markdown PR comment, JSON, SARIF 2.1.0 for GitHub Code Scanning, a CI exit gate (<code>--fail-on</code>) and a self-contained <code>127.0.0.1</code> HTML reviewer (<code>--web</code>).</p>
       </div>
+      <div class="card">
+        <span class="tag">Workflow</span>
+        <h3>Action, baseline, ignore globs and PR comments</h3>
+        <p>A composite GitHub Action (<code>action.yml</code>) runs diffscope with SARIF 2.1.0, <code>--fail-on</code>, baseline support and an optional sticky PR comment. <code>--baseline</code>, <code>--write-baseline</code> and <code>--show-baseline</code> suppress pre-existing findings, <code>.diffscopeignore</code> collapses project-specific paths, and <code>--format review-comments</code> emits grouped inline-comment Markdown. JavaScript and TypeScript get <code>DS007</code> signature diffing and ES2019 <code>catch {}</code> detection; <code>diffscope --mcp</code> runs a read-only stdio MCP server and a root <code>SKILL.md</code> ships for agents.</p>
+      </div>
     </div>
   </div>
 </section>
@@ -334,6 +339,9 @@ diffscope main...HEAD --web</div>
   <div class="wrap">
     <div>&copy; 2026 Joseph Shenouda &middot; <a href="https://www.shenouda.nl/">www.shenouda.nl</a> &middot; <a href="https://github.com/joe-shenouda/diffscope" target="_blank" rel="noopener">diffscope on GitHub</a></div>
     <div><a href="https://pypi.org/project/diffscope-cli/" target="_blank" rel="noopener">PyPI</a> &middot; <a href="https://github.com/joe-shenouda/diffscope/blob/main/CHANGELOG.md" target="_blank" rel="noopener">Changelog</a> &middot; MIT License</div>
+  </div>
+  <div class="wrap" style="display:block;border-top:1px solid rgba(159,180,199,.22);margin-top:22px;padding-top:16px;line-height:1.9">
+    <p style="margin:0"><strong>Also published on shenouda.nl:</strong> <a style="display:inline" href="https://www.shenouda.nl/threat-actor/">Threat Actor Intelligence Platform</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/comparison/">CTI Directory &amp; Pricing Explorer</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/cti-handbook/">Cyber Intel Handbook</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/cyber-intel-en/">The Epic CTI Handbook</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/2025-breach-audit/">2025 Global Corporate Breach Audit</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/cybersecurity-essentials/">Cybersecurity Essentials, Master Edition</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/red-blue-purple-team/">Red Blue Purple Teaming Strategy</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/zen-osi-model/">The ZEN OSI Model</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/index.html">Cyber Consult</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/joe-shenouda-consult/">Insights &amp; Advisory</a> &middot; <a style="display:inline" href="https://www.shenouda.nl/projects/">All 174 projects</a></p>
   </div>
 </footer>
 </body>
