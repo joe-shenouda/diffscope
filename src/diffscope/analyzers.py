@@ -39,6 +39,22 @@ SQL_LOCK_RULES = (
     (re.compile(r"\bTRUNCATE\s+TABLE?\b", re.I), "Destructive TRUNCATE statement"),
     (re.compile(r"\bALTER\s+TABLE\b[^\n]*\bALTER\s+COLUMN\b[^\n]*\bTYPE\b", re.I), "Table-rewriting ALTER COLUMN TYPE"),
 )
+SQLI_RE = re.compile(
+    r"(?:\.execute|\.executemany|\.query)\s*\(\s*(?:f['\"].*?\b(?:SELECT|INSERT|UPDATE|DELETE)\b.*?\{|`[^`]*\b(?:SELECT|INSERT|UPDATE|DELETE)\b[^`]*\$\{|['\"][^'\"]*\b(?:SELECT|INSERT|UPDATE|DELETE)\b[^'\"]*['\"]\s*(?:\+|%|\.format\s*\())",
+    re.I,
+)
+IAC_EXPOSURE_RE = re.compile(
+    r"(?:cidr_blocks|source_ranges)\s*[:=]\s*\[[^\]]*['\"]0\.0\.0\.0/0['\"]|privileged\s*:\s*true\b|hostNetwork\s*:\s*true\b|allow_public_access\s*=\s*true\b|acl\s*=\s*['\"]public-read(?:-write)?['\"]",
+    re.I,
+)
+AI_PLACEHOLDER_RE = re.compile(
+    r"(?://|#)\s*\.\.\.\s*(?:existing code|rest of|remaining|omitted)|raise\s+NotImplementedError\b|\bTODO\s*:\s*(?:implement|security|auth|fixme)\b",
+    re.I,
+)
+WEAK_CRYPTO_RE = re.compile(
+    r"\bhashlib\.(?:md5|sha1)\s*\(|\bcrypto\.createHash\s*\(\s*['\"](?:md5|sha1)['\"]|MODE_ECB\b|ssl\.PROTOCOL_(?:SSLv2|SSLv3|TLSv1\b)",
+    re.I,
+)
 COMMENT_ONLY_RE = re.compile(r"^\s*(?:#|//|/\*|\*|\*/|--|$)")
 
 
@@ -290,6 +306,15 @@ def analyze_file_risks(fd: FileDiff, bucket: str, config: DiffscopeConfig, *, ol
                 findings.append(RiskFinding("DS006", "HIGH", "dangerous-sink", rel, ln, "Dangerous dynamic execution or XSS sink introduced", txt.strip()[:120]))
             if DEBUG_BYPASS_RE.search(txt):
                 findings.append(RiskFinding("DS009", "MEDIUM", "debug-bypass", rel, ln, "Insecure debug or TLS-disable flag introduced", txt.strip()[:120]))
+            if bucket != "DOCS":
+                if SQLI_RE.search(txt):
+                    findings.append(RiskFinding("DS011", "HIGH", "sql-injection", rel, ln, "String-interpolated SQL query introduced", txt.strip()[:120]))
+                if IAC_EXPOSURE_RE.search(txt):
+                    findings.append(RiskFinding("DS012", "HIGH", "iac-exposure", rel, ln, "Public cloud or privileged container exposure introduced", txt.strip()[:120]))
+                if AI_PLACEHOLDER_RE.search(txt):
+                    findings.append(RiskFinding("DS013", "MEDIUM", "ai-placeholder", rel, ln, "Unfinished AI placeholder or NotImplementedError stub introduced", txt.strip()[:120]))
+                if WEAK_CRYPTO_RE.search(txt):
+                    findings.append(RiskFinding("DS014", "HIGH", "crypto-weakness", rel, ln, "Weak cryptographic hash, cipher mode, or legacy TLS protocol introduced", txt.strip()[:120]))
             if rel.endswith(".sql"):
                 for pat, msg in SQL_LOCK_RULES:
                     if pat.search(txt):

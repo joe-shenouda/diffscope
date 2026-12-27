@@ -162,7 +162,7 @@ class TestDiffscopeExtensions(unittest.TestCase):
         list_resp = handle_request({"jsonrpc": "2.0", "id": 2, "method": "tools/list", "params": {}})
         assert list_resp is not None
         tool_names = {t["name"] for t in list_resp["result"]["tools"]}
-        self.assertEqual(tool_names, {"diffscope_review_diff", "diffscope_list_rules"})
+        self.assertEqual(tool_names, {"diffscope_review_diff", "diffscope_blast_radius", "diffscope_list_rules"})
         for t in list_resp["result"]["tools"]:
             self.assertTrue(t["annotations"]["readOnlyHint"])
 
@@ -171,7 +171,7 @@ class TestDiffscopeExtensions(unittest.TestCase):
         )
         assert rules_resp is not None
         rules_data = json.loads(rules_resp["result"]["content"][0]["text"])
-        self.assertEqual(len(rules_data["rules"]), 10)
+        self.assertEqual(len(rules_data["rules"]), 14)
 
         diff = _make_diff("src/app.py", ["DEBUG = True"])
         rev_resp = handle_request(
