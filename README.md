@@ -90,7 +90,7 @@ RISK-FIRST READING ORDER:
 | `--pr N` | Fetch the diff of GitHub PR `#N` through the local `gh` CLI. |
 | `--diff-file PATH` | Read a unified diff from a file. Use `-` to read from stdin. |
 | `--staged` | Review staged changes (`git diff --cached`). |
-| `--format text\|json\|markdown\|sarif` | Output format (default: `text`). |
+| `--format text\|json\|markdown\|review-comments\|sarif\|html` | Output format (default: `text`). Use `html` to export a standalone interactive PR Review Dashboard. |
 | `--fail-on critical\|high\|medium\|never` | CI gate threshold. Overrides `[review].fail_on` from `.diffscope.toml` (default: `critical`). |
 | `--show-noise` | Expand collapsed noise files in the text report. |
 | `--web` | Serve the self-contained HTML reviewer on `127.0.0.1` only. |
@@ -100,7 +100,7 @@ RISK-FIRST READING ORDER:
 
 Exit codes: `0` review completed and the gate passed, `1` the gate failed (a finding is at or above the `--fail-on` threshold), `2` input error (git or gh failure, unreadable diff file, invalid config).
 
-## Risk rules (DS001-DS010)
+## Risk rules (DS001-DS014)
 
 | Rule | Severity | What it detects |
 | :--- | :--- | :--- |
@@ -110,10 +110,14 @@ Exit codes: `0` review completed and the gate passed, `1` the gate failed (a fin
 | **DS004** | CRITICAL | **PostgreSQL DDL lock hazards.** Added `CREATE [UNIQUE] INDEX` without `CONCURRENTLY`, `ALTER TABLE ... ADD CONSTRAINT` without `NOT VALID`, `DROP TABLE`, `TRUNCATE`, `ALTER TABLE ... ALTER COLUMN ... TYPE`, plus every finding from the optional pg-migration-skill bridge (PG001-PG015, mapped to DS004 with severity preserved). |
 | **DS005** | CRITICAL | **Hardcoded secrets.** AWS key IDs (`AKIA`/`ASIA`), GitHub tokens (`ghp_`/`gho_`/`ghs_`), OpenAI/Anthropic `sk-` keys, Stripe `sk_live_` keys and PEM private key headers added in the diff. Evidence is always redacted to `[REDACTED]`. |
 | **DS006** | HIGH | **Dangerous execution or XSS sinks.** `eval(`, `exec(`, `subprocess.*(... shell=True`, `dangerouslySetInnerHTML`, `innerHTML =`, `pickle.loads(`, and `yaml.load(...)` without `Loader=yaml.SafeLoader`. |
-| **DS007** | HIGH | **Public function signature change.** Parameter names of a non-underscore Python function present in both revisions changed (for example `[user_id, amount] -> [user_id, amount, currency]`). |
+| **DS007** | HIGH | **Public function signature change.** Parameter names of a non-underscore Python function or exported JS/TS function present in both revisions changed. |
 | **DS008** | HIGH | **Supply chain / CI change.** Modified files under `.github/workflows/`, or dependency manifests `package.json`, `pyproject.toml`, `Cargo.toml`. |
 | **DS009** | MEDIUM | **Debug or TLS bypass flags.** Added `DEBUG = True`, `sslmode=disable`, or `--no-verify`. |
 | **DS010** | MEDIUM | **High-churn rewrite.** Files with 350 or more changed lines (additions plus deletions), excluding NOISE and DOCS, flagged for AI-sprawl inspection. |
+| **DS011** | HIGH | **SQL injection sink.** String-interpolated or concatenated SQL passed directly to `.execute()`, `.executemany()`, or `.query()` (Python f-strings / `%` / `.format()`, JS template literals). |
+| **DS012** | HIGH | **Cloud / IaC public exposure.** Wildcard `0.0.0.0/0` CIDR/source ranges, Kubernetes `privileged: true` / `hostNetwork: true`, `allow_public_access = true`, or `public-read` ACLs. |
+| **DS013** | MEDIUM | **Unfinished AI placeholder.** Omitted-code markers (`// ... existing code ...`, `# ... rest of`), `raise NotImplementedError`, or `TODO: implement|security|auth` added outside docs. |
+| **DS014** | HIGH | **Weak cryptography.** Introduced `hashlib.md5`, `hashlib.sha1`, `crypto.createHash('md5'|'sha1')`, `MODE_ECB`, or legacy `SSLv2`/`SSLv3`/`TLSv1`. |
 
 Severity weights used for scoring: CRITICAL 35, HIGH 20, MEDIUM 10, LOW 2.
 
@@ -235,6 +239,10 @@ tests/
 - **`.diffscopeignore` globs** collapsing matching paths as noise alongside `.diffscope.toml` (#4).
 - **Grouped, line-anchored `--format review-comments`** Markdown with per-rule remediation hints (#5).
 - **JavaScript / TypeScript checks:** exported function signature diffing (`DS007`) and ES2019 empty `catch {}` detection (`DS002`).
+- **Blast-Radius & Hotspot Risk Engine (`blast_radius.py`):** computes PR-wide blast-radius score/tier, merge readiness verdict (`BLOCK` / `CHANGES_REQUESTED` / `REVIEW_CAREFULLY` / `SAFE_TO_MERGE`), architectural bucket heatmap, estimated review time saved by noise collapse, and an auto-generated Reviewer Checklist.
+- **Interactive Offline HTML PR Review Dashboard (`--format html` & `--web`):** exportable single-file HTML report with executive KPI bar, clickable bucket heatmap, severity/search filter pills, per-file Reviewed progress tracker, and checkable Reviewer Checklist.
+- **Expanded Rules (`DS011`–`DS014`) & Full SARIF 2.1.0 Rule Catalog:** detects string-interpolated SQLi (`DS011`), public cloud/IaC exposure (`DS012`), unfinished AI placeholder stubs (`DS013`), and weak crypto (`DS014`); embeds `tool.driver.rules` metadata in SARIF output.
+- **MCP Blast-Radius Tool (`diffscope_blast_radius`):** lets AI agents query merge verdict, hotspots, and targeted checklists directly over stdio MCP.
 - **Read-only stdio MCP server** (`diffscope --mcp` / `python -m diffscope.mcp_server`) and a root `SKILL.md`.
 
 ## Roadmap

@@ -6,6 +6,7 @@ import json
 from diffscope import __version__
 from diffscope.analyzers import analyze_file_risks, classify_file_bucket
 from diffscope.baseline import filter_findings_by_baseline
+from diffscope.blast_radius import compute_blast_radius
 from diffscope.config import DiffscopeConfig
 from diffscope.models import (
     BUCKET_ORDER, FileDiff, FileReview, ReviewPlan, RiskFinding, SEVERITY_RANK, SEVERITY_WEIGHT,
@@ -22,6 +23,10 @@ RULE_CATALOG: tuple[dict[str, str], ...] = (
     {"rule_id": "DS008", "severity": "HIGH", "category": "supply-chain-ci", "remediation": "Pin workflow actions/dependencies and review manifest/workflow permission changes carefully."},
     {"rule_id": "DS009", "severity": "MEDIUM", "category": "debug-bypass", "remediation": "Disable DEBUG flags, require TLS (sslmode=require), and avoid --no-verify in production paths."},
     {"rule_id": "DS010", "severity": "MEDIUM", "category": "high-churn", "remediation": "Consider splitting large rewrites into smaller, reviewable commits with focused test coverage."},
+    {"rule_id": "DS011", "severity": "HIGH", "category": "sql-injection", "remediation": "Use parameterized SQL queries / bound placeholders instead of string interpolation or concatenation."},
+    {"rule_id": "DS012", "severity": "HIGH", "category": "iac-exposure", "remediation": "Restrict CIDR blocks, disable privileged/hostNetwork container flags, and enforce private storage ACLs."},
+    {"rule_id": "DS013", "severity": "MEDIUM", "category": "ai-placeholder", "remediation": "Replace unfinished AI-generated stubs, omitted-code comments, or NotImplementedError placeholders before merging."},
+    {"rule_id": "DS014", "severity": "HIGH", "category": "crypto-weakness", "remediation": "Use SHA-256/SHA-3, authenticated encryption (AES-GCM), and TLS 1.2+ instead of MD5/SHA1/ECB/legacy SSL."},
 )
 REMEDIATION_HINTS: dict[str, str] = {r["rule_id"]: r["remediation"] for r in RULE_CATALOG}
 
@@ -75,10 +80,12 @@ def should_fail_ci(plan: ReviewPlan, fail_on: str) -> bool:
 
 
 def render_text_report(plan: ReviewPlan, *, show_noise: bool = False, show_baseline: bool = False) -> str:
+    blast = compute_blast_radius(plan)
     sup_note = f" | {len(plan.suppressed_findings)} baseline-suppressed" if plan.suppressed_findings else ""
     lines = [
         f"diffscope v{__version__} | Source: {plan.source_label}",
         f"Summary: {plan.meaningful_files} meaningful, {plan.noise_files} noise hidden{sup_note} | +{plan.total_additions}/-{plan.total_deletions} | Risk: {plan.overall_risk_score}/100 ({plan.highest_severity})",
+        f"Blast Radius: {blast['blast_radius_score']}/100 ({blast['blast_radius_tier']}) | Verdict: {blast['merge_verdict']} | Focused Review: ~{blast['estimated_review_minutes']}m (saved ~{blast['minutes_saved']}m)",
         "-" * 96,
     ]
     if plan.findings:
@@ -103,10 +110,12 @@ def render_text_report(plan: ReviewPlan, *, show_noise: bool = False, show_basel
 
 
 def render_markdown_report(plan: ReviewPlan, *, show_baseline: bool = False) -> str:
+    blast = compute_blast_radius(plan)
     sup_txt = f" · **{len(plan.suppressed_findings)}** baseline-suppressed" if plan.suppressed_findings else ""
     lines = [
         f"## diffscope Risk-First Review — \x60{plan.source_label}\x60", "",
-        f"- **Risk Score:** \x60{plan.overall_risk_score}/100\x60 (Highest: **{plan.highest_severity}**)",
+        f"- **Risk Score:** \x60{plan.overall_risk_score}/100\x60 (Highest: **{plan.highest_severity}**) · **Verdict:** \x60{blast['merge_verdict']}\x60",
+        f"- **Blast Radius:** \x60{blast['blast_radius_score']}/100\x60 (**{blast['blast_radius_tier']}**) · **Est. Focused Review:** ~{blast['estimated_review_minutes']} min (saved ~{blast['minutes_saved']} min via {blast['noise_reduction_pct']}% noise collapse)",
         f"- **Scope:** **{plan.meaningful_files}** meaningful · **{plan.noise_files}** noise collapsed{sup_txt} · \x60+{plan.total_additions}/-{plan.total_deletions}\x60", "",
     ]
     if plan.findings:
@@ -122,6 +131,10 @@ def render_markdown_report(plan: ReviewPlan, *, show_baseline: bool = False) -> 
     lines.extend(["### Recommended Reading Order", "| # | Risk | Bucket | File | Diff |", "| :---: | :---: | :--- | :--- | :--- |"])
     for idx, r in enumerate([x for x in plan.reviews if not x.is_noise], start=1):
         lines.append(f"| {idx} | {r.risk_score} | \x60{r.bucket}\x60 | \x60{r.file_diff.display_path}\x60 | \x60+{r.file_diff.additions}/-{r.file_diff.deletions}\x60 |")
+    if blast["reviewer_checklist"]:
+        lines.extend(["", "### Reviewer Checklist"])
+        for item in blast["reviewer_checklist"]:
+            lines.append(f"- [ ] **[{item['area']}]** {item['item']}")
     return "\n".join(lines) + "\n"
 
 
@@ -161,9 +174,43 @@ def render_review_comments(plan: ReviewPlan) -> str:
 
 def render_sarif(plan: ReviewPlan) -> str:
     lvl = {"CRITICAL": "error", "HIGH": "error", "MEDIUM": "warning", "LOW": "note"}
+    rules = [
+        {
+            "id": r["rule_id"],
+            "name": r["category"],
+            "shortDescription": {"text": f"{r['rule_id']} ({r['category']})"},
+            "help": {"text": r["remediation"]},
+            "defaultConfiguration": {"level": lvl.get(r["severity"], "warning")},
+            "properties": {"tags": ["security", "pr-review", r["category"]], "severity": r["severity"]},
+        }
+        for r in RULE_CATALOG
+    ]
     results = [
-        {"ruleId": f.rule_id, "level": lvl.get(f.severity, "warning"), "message": {"text": f"{f.message} ({f.evidence})"},
-         "locations": [{"physicalLocation": {"artifactLocation": {"uri": f.file_path}, "region": {"startLine": max(1, f.line)}}}]}
+        {
+            "ruleId": f.rule_id,
+            "level": lvl.get(f.severity, "warning"),
+            "message": {"text": f"{f.message} ({f.evidence})"},
+            "locations": [{
+                "physicalLocation": {
+                    "artifactLocation": {"uri": f.file_path},
+                    "region": {"startLine": max(1, f.line)},
+                }
+            }],
+        }
         for f in plan.findings
     ]
-    return json.dumps({"$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0", "runs": [{"tool": {"driver": {"name": "diffscope", "version": __version__}}, "results": results}]}, indent=2)
+    return json.dumps({
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [{
+            "tool": {
+                "driver": {
+                    "name": "diffscope",
+                    "version": __version__,
+                    "informationUri": "https://github.com/joe-shenouda/diffscope",
+                    "rules": rules,
+                }
+            },
+            "results": results,
+        }],
+    }, indent=2)

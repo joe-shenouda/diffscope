@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from diffscope import __version__
+from diffscope.blast_radius import compute_blast_radius
 from diffscope.config import DiffscopeConfig, load_config
 from diffscope.diff_parser import parse_unified_diff
 from diffscope.planner import (
@@ -18,6 +19,7 @@ from diffscope.planner import (
     render_text_report,
     should_fail_ci,
 )
+from diffscope.web_ui import render_html_page
 
 MCP_PROTOCOL_VERSION = "2024-11-05"
 
@@ -31,14 +33,14 @@ READ_ONLY_ANNOTATIONS = {
 TOOLS: list[dict[str, Any]] = [
     {
         "name": "diffscope_review_diff",
-        "description": "Analyze a unified git diff and return a semantic, risk-first review plan with DS001-DS010 findings.",
+        "description": "Analyze a unified git diff and return a semantic, risk-first review plan with DS001-DS014 findings and blast-radius analytics.",
         "inputSchema": {
             "type": "object",
             "properties": {
                 "diff_text": {"type": "string", "description": "Unified diff text to analyze."},
                 "format": {
                     "type": "string",
-                    "enum": ["json", "text", "markdown", "review-comments", "sarif"],
+                    "enum": ["json", "text", "markdown", "review-comments", "sarif", "html"],
                     "default": "json",
                     "description": "Output rendering format.",
                 },
@@ -59,8 +61,21 @@ TOOLS: list[dict[str, Any]] = [
         "annotations": READ_ONLY_ANNOTATIONS,
     },
     {
+        "name": "diffscope_blast_radius",
+        "description": "Compute PR blast-radius score, merge verdict, hotspot ranking, bucket heatmap, review time saved, and a targeted reviewer checklist.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "diff_text": {"type": "string", "description": "Unified diff text to analyze."},
+                "source_label": {"type": "string", "default": "mcp-diff"},
+            },
+            "required": ["diff_text"],
+        },
+        "annotations": READ_ONLY_ANNOTATIONS,
+    },
+    {
         "name": "diffscope_list_rules",
-        "description": "List all diffscope risk rules (DS001-DS010) with default severity, category, and remediation guidance.",
+        "description": "List all diffscope risk rules (DS001-DS014) with default severity, category, and remediation guidance.",
         "inputSchema": {"type": "object", "properties": {}},
         "annotations": READ_ONLY_ANNOTATIONS,
     },
@@ -70,6 +85,19 @@ TOOLS: list[dict[str, Any]] = [
 def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
     if name == "diffscope_list_rules":
         payload = {"version": __version__, "rules": list(RULE_CATALOG)}
+        return {"content": [{"type": "text", "text": json.dumps(payload, indent=2)}]}
+
+    if name == "diffscope_blast_radius":
+        diff_text = arguments.get("diff_text")
+        if not isinstance(diff_text, str):
+            return {"isError": True, "content": [{"type": "text", "text": "diff_text must be a string"}]}
+        label = str(arguments.get("source_label") or "mcp-diff")
+        cfg = load_config(Path.cwd())
+        plan = build_review_plan(parse_unified_diff(diff_text), cfg, source_label=label)
+        payload = compute_blast_radius(plan)
+        payload["source_label"] = label
+        payload["overall_risk_score"] = plan.overall_risk_score
+        payload["highest_severity"] = plan.highest_severity
         return {"content": [{"type": "text", "text": json.dumps(payload, indent=2)}]}
 
     if name == "diffscope_review_diff":
@@ -99,9 +127,12 @@ def _call_tool(name: str, arguments: dict[str, Any]) -> dict[str, Any]:
             rendered = render_review_comments(plan)
         elif fmt == "sarif":
             rendered = render_sarif(plan)
+        elif fmt == "html":
+            rendered = render_html_page(plan)
         else:
             data = plan.to_dict()
             data["ci_failed"] = should_fail_ci(plan, fail_on)
+            data["blast_radius"] = compute_blast_radius(plan)
             rendered = json.dumps(data, indent=2)
         return {"content": [{"type": "text", "text": rendered}]}
 

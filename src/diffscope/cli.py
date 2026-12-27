@@ -22,7 +22,8 @@ from diffscope.planner import (
     render_text_report,
     should_fail_ci,
 )
-from diffscope.web_ui import serve_local_web_ui
+from diffscope.blast_radius import compute_blast_radius
+from diffscope.web_ui import render_html_page, serve_local_web_ui
 
 
 def _load_source_pairs(root: Path, file_diffs: list[FileDiff], base_ref: str) -> dict[str, tuple[str | None, str | None]]:
@@ -46,7 +47,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--pr", type=int, default=None, help="Fetch GitHub PR #<N> diff via local \x60gh\x60 CLI")
     p.add_argument("--diff-file", default=None, help="Read unified diff from file or '-' for stdin")
     p.add_argument("--staged", action="store_true", help="Review staged changes (\x60git diff --cached\x60)")
-    p.add_argument("--format", choices=["text", "json", "markdown", "review-comments", "sarif"], default="text")
+    p.add_argument("--format", choices=["text", "json", "markdown", "review-comments", "sarif", "html"], default="text")
     p.add_argument("--fail-on", choices=["critical", "high", "medium", "never"], default=None)
     p.add_argument("--show-noise", action="store_true")
     p.add_argument("--baseline", default=None, help="Path to baseline JSON file for suppressing known findings")
@@ -104,13 +105,17 @@ def main(argv: list[str] | None = None) -> int:
         serve_local_web_ui(plan, port=args.port or cfg.web_port)
         return 0
     if args.format == "json":
-        print(json.dumps(plan.to_dict(), indent=2))
+        payload = plan.to_dict()
+        payload["blast_radius"] = compute_blast_radius(plan)
+        print(json.dumps(payload, indent=2))
     elif args.format == "markdown":
         print(render_markdown_report(plan, show_baseline=args.show_baseline))
     elif args.format == "review-comments":
         print(render_review_comments(plan))
     elif args.format == "sarif":
         print(render_sarif(plan))
+    elif args.format == "html":
+        print(render_html_page(plan))
     else:
         print(render_text_report(plan, show_noise=args.show_noise, show_baseline=args.show_baseline))
     return 1 if should_fail_ci(plan, args.fail_on or cfg.fail_on) else 0
