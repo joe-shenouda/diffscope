@@ -12,24 +12,24 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07111f">
-<title>diffscope — Risk-First Local PR &amp; Git Diff Reviewer</title>
-<meta name="description" content="diffscope is a zero-dependency local PR reviewer that collapses noise, ranks files by blast radius and flags auth, test and migration risks.">
+<title>diffscope — Blast-Radius PR Review &amp; HTML Dashboard</title>
+<meta name="description" content="Risk-first local PR reviewer with 14 deterministic rules, blast-radius scoring and a merge verdict for every pull request. HTML dashboard export.">
 <meta name="author" content="Joseph Shenouda">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <link rel="canonical" href="https://www.shenouda.nl/diffscope/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Joseph Shenouda">
-<meta property="og:title" content="diffscope — Risk-First Local PR &amp; Git Diff Reviewer">
-<meta property="og:description" content="Risk-first local PR review: noise collapse, DS001–DS010 rules, SARIF 2.1.0 and a 127.0.0.1 HTML viewer.">
+<meta property="og:title" content="diffscope — Blast-Radius PR Review &amp; HTML Dashboard">
+<meta property="og:description" content="Risk-first local PR reviewer with 14 deterministic rules, blast-radius scoring and a merge verdict for every pull request.">
 <meta property="og:url" content="https://www.shenouda.nl/diffscope/">
-<meta property="og:image" content="https://www.shenouda.nl/og/v2/diffscope.png">
+<meta property="og:image" content="https://www.shenouda.nl/og/v2/diffscope.png?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="diffscope — Risk-First Local PR &amp; Git Diff Reviewer">
-<meta name="twitter:description" content="Risk-first local PR review: noise collapse, DS001–DS010 rules, SARIF 2.1.0 and a 127.0.0.1 HTML viewer.">
-<meta name="twitter:image" content="https://www.shenouda.nl/og/v2/diffscope.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "diffscope", "alternateName": "diffscope-cli", "url": "https://www.shenouda.nl/diffscope/", "description": "diffscope is a zero-dependency local PR reviewer that collapses noise, ranks files by blast radius and flags auth, test and migration risks.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows, macOS, Linux", "inLanguage": "en", "softwareVersion": "0.1.1", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "sameAs": ["https://github.com/joe-shenouda/diffscope", "https://pypi.org/project/diffscope-cli/"], "author": {"@type": "Person", "name": "Joseph Shenouda", "url": "https://www.shenouda.nl/"}, "publisher": {"@type": "Person", "name": "Joseph Shenouda", "url": "https://www.shenouda.nl/"}}</script>
+<meta name="twitter:title" content="diffscope — Blast-Radius PR Review &amp; HTML Dashboard">
+<meta name="twitter:description" content="Risk-first local PR reviewer with 14 deterministic rules, blast-radius scoring and a merge verdict for every pull request.">
+<meta name="twitter:image" content="https://www.shenouda.nl/og/v2/diffscope.png?v=2">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "diffscope", "alternateName": "diffscope-cli", "url": "https://www.shenouda.nl/diffscope/", "description": "Risk-first local PR reviewer with 14 deterministic rules, blast-radius scoring and a merge verdict for every pull request. HTML dashboard export.", "applicationCategory": "DeveloperApplication", "operatingSystem": "Windows, macOS, Linux", "inLanguage": "en", "softwareVersion": "0.1.1", "license": "https://opensource.org/licenses/MIT", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "sameAs": ["https://github.com/joe-shenouda/diffscope", "https://pypi.org/project/diffscope-cli/"], "author": {"@type": "Person", "name": "Joseph Shenouda", "url": "https://www.shenouda.nl/"}, "publisher": {"@type": "Person", "name": "Joseph Shenouda", "url": "https://www.shenouda.nl/"}}</script>
 <style>
 @font-face{font-family:'DM Sans';font-style:normal;font-weight:400;src:url(/cf-fonts/v/dm-sans/5.2.8/latin/wght/normal.woff2) format('woff2');font-display:swap;}
 :root{
@@ -136,6 +136,7 @@ footer a:hover{color:#fff}
     <div class="nav-links">
       <a href="#why">Why</a>
       <a href="#how">How it works</a>
+      <a href="#blast-radius">Blast radius</a>
       <a href="#rules">Rules</a>
       <a href="#quick-start">Quick start</a>
       <a href="https://github.com/joe-shenouda/diffscope" target="_blank" rel="noopener">GitHub</a>
@@ -148,12 +149,14 @@ footer a:hover{color:#fff}
     <div class="hero-grid">
       <div>
         <div class="eyebrow">Local-first PR review</div>
-        <h1>diffscope<br><span>Risk-first PR review, 100% local.</span></h1>
-        <p class="lede">Stop reading 40-file AI-generated PRs alphabetically. diffscope collapses lockfiles, renames and AST-equivalent formatting noise, then floats removed auth guards, deleted test assertions, swallowed exceptions and table-locking SQL migrations to the top of the review.</p>
+        <h1>diffscope<br><span>Risk-first PR review with blast radius.</span></h1>
+        <p class="lede">Stop reading 40-file AI-generated PRs alphabetically. diffscope collapses lockfiles, renames and AST-equivalent formatting noise, scores the blast radius with a merge verdict and targeted reviewer checklist, and floats 14 classes of auth, SQL, IaC, AI-placeholder and crypto risk to the top of the review.</p>
         <div>
           <span class="pill">Open source &middot; MIT</span>
           <span class="pill">Zero runtime dependencies</span>
           <span class="pill">Zero network calls</span>
+          <span class="pill">14 risk rules</span>
+          <span class="pill">HTML dashboard</span>
           <span class="pill">Python 3.10+</span>
         </div>
         <div class="hero-actions" style="margin-top:20px">
@@ -165,28 +168,27 @@ footer a:hover{color:#fff}
       <div class="terminal" aria-label="Terminal demo">
         <div class="terminal-bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="terminal-title">diffscope &middot; local CLI</span></div>
         <div class="terminal-body"><span class="prompt">$</span> <span class="cmd">diffscope main...HEAD</span>
-diffscope v0.1.1 | Source: git diff main...HEAD
-Summary: 3 meaningful, 2 noise hidden | +7/-7 | <span class="block">Risk: 100/100 (CRITICAL)</span>
+diffscope v0.1.1 | Source: pr.diff
+Summary: 6 meaningful, 1 noise hidden | +189/-0 | <span class="block">Risk: 100/100 (CRITICAL)</span>
+<span class="allow">Blast Radius: 71/100 (HIGH) | Verdict: BLOCK | Focused Review: ~14m (saved ~5m)</span>
 <span class="muted">TOP RISK FINDINGS:</span>
-  [CRITICAL] DS004  migrations/004_idx.sql:1 — Blocking CREATE INDEX without CONCURRENTLY
-  [CRITICAL] DS003  src/auth/middleware.py:10 — Authentication or permission guard removed
-  [CRITICAL] DS002  src/auth/middleware.py:13 — Swallowed exception / empty catch block introduced
-  [CRITICAL] DS001  tests/test_auth.py:1 — Net assertion loss (-1 removed vs +0 added)
-<span class="muted">RISK-FIRST READING ORDER:</span>
-   1. [score: 70] [SECURITY_AUTH     ] M src/auth/middleware.py (+1/-3)
-   2. [score: 70] [DATABASE_MIGRATION] A migrations/004_idx.sql (+2/-0)
-   3. [score: 35] [SECURITY_AUTH     ] M tests/test_auth.py (+1/-1)
-  <span class="muted">... (2 mechanical noise file(s) collapsed; pass --show-noise to expand)</span>
+  [CRITICAL] DS003  src/auth/login.py:1 — Security bypass or wildcard CORS introduced
+  [HIGH    ] DS012  infra/main.tf:1 — Public cloud or privileged container exposure introduced
+  [HIGH    ] DS011  src/api/users.py:1 — String-interpolated SQL query introduced
+  [HIGH    ] DS014  src/auth/hash.py:1 — Weak cryptographic hash, cipher mode, or legacy TLS protocol introduced
+<span class="muted">TARGETED REVIEWER CHECKLIST:</span>
+  - [Security / Auth] Verify decorators, permissions, TLS and CORS remain enforced.
+  - [SQL Injection] Confirm all SQL queries use bound parameters.
 
-<span class="prompt">$</span> <span class="cmd">diffscope main...HEAD --web</span>
-<span class="allow">diffscope local UI running at http://127.0.0.1:8765</span> <span class="muted">(Ctrl+C to stop)</span></div>
+<span class="prompt">$</span> <span class="cmd">diffscope main...HEAD --format html &gt; dashboard.html</span>
+<span class="allow">Architectural Blast Heatmap | Targeted Reviewer Checklist | 95.2% noise collapsed</span></div>
       </div>
     </div>
     <div class="stats">
-      <div class="stat"><strong>10</strong><span>deterministic risk rules (DS001–DS010)</span></div>
+      <div class="stat"><strong>14</strong><span>deterministic risk rules (DS001&ndash;DS014)</span></div>
       <div class="stat"><strong>0</strong><span>runtime dependencies, zero network calls</span></div>
-      <div class="stat"><strong>5</strong><span>output surfaces: text, Markdown, JSON, SARIF, HTML</span></div>
-      <div class="stat"><strong>23</strong><span>unit and integration tests in CI</span></div>
+      <div class="stat"><strong>6</strong><span>output surfaces incl. HTML dashboard &amp; review-comments</span></div>
+      <div class="stat"><strong>38</strong><span>unit and integration tests in CI</span></div>
     </div>
   </div>
 </header>
@@ -234,13 +236,13 @@ Summary: 3 meaningful, 2 noise hidden | +7/-7 | <span class="block">Risk: 100/10
       </div>
       <div class="card">
         <span class="tag">Stage 3 &middot; Risk detection</span>
-        <h3>Ten deterministic rules, DS001&ndash;DS010</h3>
-        <p>Python <code>ast</code> structural diffing, cross-language diff-hunk rules and an optional <code>pg-migration-skill</code> bridge (PG001&ndash;PG015) detect test weakening, swallowed errors, auth removal, DDL lock hazards, hardcoded secrets, dangerous sinks and more.</p>
+        <h3>Fourteen deterministic rules, DS001&ndash;DS014</h3>
+        <p>Python <code>ast</code> structural diffing, cross-language diff-hunk rules and an optional <code>pg-migration-skill</code> bridge (PG001&ndash;PG015) detect test weakening, swallowed errors, auth removal, DDL lock hazards, hardcoded secrets, dangerous sinks, SQL injection, public IaC exposure, unfinished AI placeholder stubs and weak cryptography.</p>
       </div>
       <div class="card">
         <span class="tag">Stage 4 &middot; Multi-surface output</span>
-        <h3>One plan, five surfaces</h3>
-        <p>Risk-sorted CLI text, a Markdown PR comment, JSON, SARIF 2.1.0 for GitHub Code Scanning, a CI exit gate (<code>--fail-on</code>) and a self-contained <code>127.0.0.1</code> HTML reviewer (<code>--web</code>).</p>
+        <h3>One plan, six surfaces</h3>
+        <p>Risk-sorted CLI text, a Markdown PR comment, grouped <code>review-comments</code>, JSON, SARIF 2.1.0 for GitHub Code Scanning, a CI exit gate (<code>--fail-on</code>), a self-contained single-file HTML dashboard (<code>--format html</code>) and a local <code>127.0.0.1</code> HTML reviewer (<code>--web</code>).</p>
       </div>
       <div class="card">
         <span class="tag">Workflow</span>
@@ -251,11 +253,43 @@ Summary: 3 meaningful, 2 noise hidden | +7/-7 | <span class="block">Risk: 100/10
   </div>
 </section>
 
+<section id="blast-radius">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="kicker">Blast-radius analytics</div>
+      <h2>Merge verdict, focused review time and a checklist for every PR.</h2>
+      <p>Before you read a single hunk, diffscope computes a PR-wide blast-radius score (0&ndash;100), a merge verdict and a targeted reviewer checklist from the buckets and rules the diff touches. Export the same plan as a self-contained interactive HTML dashboard with <code>--format html</code>.</p>
+    </div>
+    <div class="grid-2">
+      <div class="card">
+        <span class="tag">Blast radius</span>
+        <h3>Score, tier and hotspots</h3>
+        <p>Aggregates file scores, architectural buckets and finding severity into a blast-radius tier and rank-ordered hotspot list. <code>--format json</code> exposes the full <code>blast_radius</code> object for scripts and CI.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Merge verdict</span>
+        <h3>BLOCK, CHANGES_REQUESTED, SAFE_TO_MERGE</h3>
+        <p>Translates active findings into merge guidance and a focused review estimate, including minutes saved by collapsing noise. The same verdict appears in text, Markdown, SARIF, HTML and the read-only MCP tool <code>diffscope_blast_radius</code>.</p>
+      </div>
+      <div class="card">
+        <span class="tag">Reviewer checklist</span>
+        <h3>What to verify, group by group</h3>
+        <p>Auto-generated checks keyed to the rules that fired: verify auth decorators, bound SQL parameters, private CIDRs and storage ACLs, SHA-256/AES-GCM/TLS 1.2+, and no unfinished AI placeholders remain.</p>
+      </div>
+      <div class="card">
+        <span class="tag">HTML dashboard</span>
+        <h3>One offline file to triage the PR</h3>
+        <p><code>diffscope main...HEAD --format html &gt; dashboard.html</code> writes a single-file dashboard with KPI cards, a clickable architectural blast heatmap, severity and noise filters, per-file reviewed checkboxes and the checkable reviewer checklist &mdash; no server required.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="rules">
   <div class="wrap">
     <div class="section-head">
       <div class="kicker">Risk rules</div>
-      <h2>Ten rules that catch what reviewers skim past.</h2>
+      <h2>Fourteen rules that catch what reviewers skim past.</h2>
       <p>Each finding adds its severity weight to the file score (CRITICAL 35, HIGH 20, MEDIUM 10, LOW 2, capped at 100). <code>SECURITY_AUTH</code> and <code>DATABASE_MIGRATION</code> files carry a minimum score of 15, so touching them always surfaces first.</p>
     </div>
     <div class="table-wrap">
@@ -272,6 +306,10 @@ Summary: 3 meaningful, 2 noise hidden | +7/-7 | <span class="block">Risk: 100/10
         <tr><td><code>DS008</code></td><td>HIGH</td><td><strong>Supply chain / CI change.</strong> Modified files under <code>.github/workflows/</code>, or dependency manifests <code>package.json</code>, <code>pyproject.toml</code>, <code>Cargo.toml</code>.</td></tr>
         <tr><td><code>DS009</code></td><td>MEDIUM</td><td><strong>Debug or TLS bypass flags.</strong> Added <code>DEBUG = True</code>, <code>sslmode=disable</code> or <code>--no-verify</code>.</td></tr>
         <tr><td><code>DS010</code></td><td>MEDIUM</td><td><strong>High-churn rewrite.</strong> Files with 350 or more changed lines, excluding NOISE and DOCS, flagged for AI-sprawl inspection.</td></tr>
+        <tr><td><code>DS011</code></td><td>HIGH</td><td><strong>SQL injection sink.</strong> String-interpolated or concatenated SQL passed to <code>execute()</code>, <code>executemany()</code> or <code>query()</code> (Python f-strings, <code>%</code>, <code>.format()</code>, JS template literals).</td></tr>
+        <tr><td><code>DS012</code></td><td>HIGH</td><td><strong>Public cloud or IaC exposure.</strong> Open <code>0.0.0.0/0</code> CIDR blocks, public-read storage ACLs, privileged containers or <code>hostNetwork</code>.</td></tr>
+        <tr><td><code>DS013</code></td><td>MEDIUM</td><td><strong>Unfinished AI placeholder.</strong> Omitted-code comments such as <code># ... existing code ...</code> or <code>NotImplementedError</code> stubs in code files (documentation is exempt).</td></tr>
+        <tr><td><code>DS014</code></td><td>HIGH</td><td><strong>Weak cryptography.</strong> Introduced <code>hashlib.md5</code>, <code>hashlib.sha1</code>, <code>crypto.createHash('md5'|'sha1')</code>, <code>MODE_ECB</code>, or legacy <code>SSLv2</code>/<code>SSLv3</code>/<code>TLSv1</code>.</td></tr>
       </tbody>
     </table>
     </div>
@@ -288,7 +326,7 @@ Summary: 3 meaningful, 2 noise hidden | +7/-7 | <span class="block">Risk: 100/10
           <li><span class="tick">&#10003;</span><span>Requires Python 3.10+ and <code>git</code> on PATH. Pure standard library, zero third-party runtime packages.</span></li>
           <li><span class="tick">&#10003;</span><span>Install with <code>pipx install diffscope-cli</code>, <code>uvx diffscope-cli</code> or <code>pip install diffscope-cli</code>.</span></li>
           <li><span class="tick">&#10003;</span><span>Point it at the working tree (<code>diffscope</code>), the index (<code>diffscope --staged</code>) or a branch range (<code>diffscope main...HEAD</code>).</span></li>
-          <li><span class="tick">&#10003;</span><span>Gate CI with <code>--fail-on high --format sarif</code>, and open the same plan in a local HTML viewer with <code>--web</code>.</span></li>
+          <li><span class="tick">&#10003;</span><span>Gate CI with <code>--fail-on high --format sarif</code>, open the same plan in a local HTML viewer with <code>--web</code>, or export a single-file dashboard with <code>--format html</code>.</span></li>
         </ul>
         <div class="hero-actions" style="margin-top:22px">
           <a class="btn btn-primary" href="https://github.com/joe-shenouda/diffscope#quick-start" target="_blank" rel="noopener">Read the quick start</a>
@@ -304,16 +342,23 @@ diffscope
 diffscope --staged
 diffscope main...HEAD
 
-<span class="c"># emit Markdown, SARIF 2.1.0 or JSON</span>
+<span class="c"># emit Markdown, SARIF 2.1.0, JSON or an HTML dashboard</span>
 diffscope main...HEAD --format markdown
-diffscope main...HEAD --format sarif > diffscope.sarif
+diffscope main...HEAD --format sarif &gt; diffscope.sarif
+diffscope main...HEAD --format html &gt; dashboard.html
 
 <span class="c"># gate CI, then inspect the same plan locally</span>
 diffscope origin/main...HEAD --fail-on high
-diffscope main...HEAD --web</div>
+diffscope main...HEAD --web
+
+<span class="c"># blast radius and reviewer checklist</span>
+diffscope origin/main...HEAD --format text   <span class="c"># Blast Radius: 71/100 | Verdict: BLOCK</span>
+diffscope origin/main...HEAD --format review-comments</div>
     </div>
     <div style="margin-top:38px">
-      <img class="demo" src="demo.gif" alt="diffscope ranking risky changes first, collapsing noise and serving the local HTML reviewer" loading="lazy" width="1280" height="720">
+      <img class="demo" src="screenshot.png" alt="diffscope HTML review dashboard showing blast radius 71/100, merge verdict BLOCK, architectural blast heatmap, reviewer checklist and risk-ranked files" loading="lazy" width="1440" height="900">
+      <img class="demo" src="demo.gif?v=2" alt="diffscope terminal demo: blast-radius review output, HTML dashboard export, Markdown reviewer checklist and SARIF 2.1.0 gate" loading="lazy" width="960" height="540" style="margin-top:22px">
+    </div>
     </div>
   </div>
 </section>
@@ -324,7 +369,7 @@ diffscope main...HEAD --web</div>
       <div class="kicker" style="color:var(--teal-2)">Local-first by design</div>
       <h2>No cloud, no telemetry, no API keys.</h2>
       <p>diffscope runs entirely in-process with the Python standard library. Your diffs and source never leave your machine: there is no hosted endpoint, no account system and no LLM call. CI enforces the promise with a zero-network audit that fails if any outbound HTTP or socket import appears in <code>src/diffscope</code>.</p>
-      <p><code>diffscope --web</code> binds exclusively to <code>127.0.0.1</code> and HTML-escapes every path, hunk header, diff line and finding. Rule DS005 never echoes a matched credential; evidence stays <code>[REDACTED]</code> in every output format.</p>
+      <p><code>diffscope --format html</code> writes one self-contained offline dashboard and <code>diffscope --web</code> binds exclusively to <code>127.0.0.1</code>; every path, hunk header, diff line and finding is HTML-escaped. Rule DS005 never echoes a matched credential; evidence stays <code>[REDACTED]</code> in every output format.</p>
       <div class="hero-actions" style="margin-bottom:0">
         <a class="btn btn-primary" href="https://github.com/joe-shenouda/diffscope" target="_blank" rel="noopener">GitHub repository</a>
         <a class="btn btn-ghost" href="https://github.com/joe-shenouda/diffscope/blob/main/SECURITY.md" target="_blank" rel="noopener" style="color:#fff;border-color:rgba(255,255,255,.3)">Security &amp; threat model</a>
