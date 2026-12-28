@@ -13,7 +13,9 @@ A zero-dependency, 100% local **risk-first PR and Git diff reviewer**. Automatic
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
 [![Zero dependencies](https://img.shields.io/badge/runtime%20dependencies-0-brightgreen.svg)](#development)
 
-![diffscope ranking risky changes first, collapsing noise and serving the local HTML reviewer](docs/assets/demo.gif)
+![diffscope HTML review dashboard with blast radius 71/100, merge verdict BLOCK and targeted reviewer checklist](docs/assets/screenshot.png)
+
+![diffscope terminal demo: blast-radius review, HTML dashboard export, Markdown checklist and SARIF 2.1.0 gate](docs/assets/demo.gif)
 
 </div>
 
