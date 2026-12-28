@@ -234,7 +234,7 @@ tests/
   test_diffscope.py
 ~~~
 
-## New since v0.1.1 (unreleased)
+## New in v0.2.0
 
 - **Composite GitHub Action (`action.yml`)** with SARIF 2.1.0 output, configurable `--fail-on`, baseline support and an optional sticky PR comment.
 - **Baseline suppression** via `--baseline <ref>`, `--write-baseline` and `--show-baseline` (#3).
